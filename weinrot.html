@@ -13,12 +13,15 @@
 <link rel="icon" type="image/png" href="icon-weinrot-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-weinrot.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>ToDo Liste Weinrot</title>
+<title>ToDo Liste Hogwarts</title>
 </head>
 <body>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap">
 <style>
-/* Layout: iOS-Reminders-style list in dark mode. Large purple title, flat rows with round checkboxes and inset hairlines, "Neue Erinnerung" docked bottom-left, details as a grouped bottom sheet, alarm as a full-screen card. Deliberately single dark theme, wine-red accent, green check on completion. */
+/* Layout: iOS-Reminders-style list in dark mode. Large purple title, flat rows with round checkboxes and inset hairlines, "Neue Erinnerung" docked bottom-left, details as a grouped bottom sheet, alarm as a full-screen card. Deliberately single dark theme; Hogwarts house picks the accent pair (house colour + metal), green check on completion. */
 :root {
   --bg: #000000;
   --sheet: #1c1c1e;
@@ -28,8 +31,10 @@
   --muted: #8e8e93;
   --faint: #545458;
   --switch-off: #39393d;
-  --accent: #c23b57;
+  --accent: #d0475c;
+  --accent-2: #e3b552;
   --accent-ink: #ffffff;
+  --display: "Cinzel", "Trajan Pro", Georgia, "Times New Roman", serif;
   --success: #30d158;
   --danger: #ff453a;
   --blue: #0a84ff;
@@ -54,9 +59,41 @@ button { font-family: inherit; letter-spacing: inherit; }
 .app { max-width: 640px; margin: 0 auto; padding-top: 28px; }
 
 /* Header */
-.top { display: flex; align-items: baseline; gap: 12px; padding: 0 2px 6px; }
-h1 { margin: 0; flex: 1; color: var(--accent); font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
-.count { color: var(--accent); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.top { display: flex; align-items: center; gap: 12px; padding: 0 2px 6px; }
+h1 {
+  margin: 0; flex: 1; min-width: 0; font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: .01em;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.crest-btn {
+  flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--group); cursor: pointer;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 70%, transparent); transition: transform .2s;
+}
+.crest-btn:active { transform: scale(.92); }
+.crest-btn img, .crest-btn svg, .house-opt img, .house-opt svg { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
+.crest-btn svg { padding: 9px; color: var(--accent-2); }
+.house-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.house-opt {
+  display: grid; justify-items: center; gap: 8px; padding: 14px 8px; border-radius: 16px; border: 0; cursor: pointer;
+  background: var(--group); color: var(--fg); font: 600 15px var(--display); letter-spacing: .02em;
+}
+.house-opt .pic { width: 96px; height: 96px; border-radius: 50%; background: var(--sheet); }
+.house-opt .pic svg { padding: 22px; }
+.house-opt[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--hc, var(--accent)); }
+.house-opt .hn { color: var(--hc, var(--fg)); }
+.spark {
+  position: fixed; width: 0; height: 0; pointer-events: none; z-index: 70;
+}
+.spark i {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2), 0 0 3px #fff;
+  animation: sparkOut .8s cubic-bezier(.1,.7,.3,1) forwards;
+}
+.spark i:nth-child(3n) { background: #fff; }
+@keyframes sparkOut { to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+.done-art.crest { aspect-ratio: 1; max-width: 200px; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 60%, transparent), 0 0 60px color-mix(in srgb, var(--accent) 35%, transparent); }
+.bell.art img { object-fit: contain; }
+.alarm.hp { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 28%, transparent), rgba(0,0,0,.88) 65%); }
+.count { font-family: var(--display); color: var(--accent-2); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .done-bar {
   display: flex; align-items: center; gap: 6px; padding: 8px 2px 10px; font-size: 15px; color: var(--muted);
   border-bottom: .5px solid var(--line);
@@ -325,6 +362,7 @@ textarea.field { min-height: 76px; }
 
 <main class="app">
   <header class="top">
+    <button class="crest-btn" id="crestBtn" type="button" aria-label="Haus wählen" title="Haus wählen"></button>
     <h1>ToDo Liste</h1>
     <span class="count" id="count" aria-label="Offene ToDos"></span>
   </header>
@@ -408,7 +446,18 @@ textarea.field { min-height: 76px; }
   </div>
 </div>
 
-<div class="alarm" id="alarm" hidden role="alertdialog" aria-modal="true" aria-labelledby="aTitle">
+<div class="sheet" id="houseSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="hHead">
+    <div class="nav">
+      <span></span>
+      <h2 id="hHead">Dein Haus</h2>
+      <button type="button" class="right" id="hDone">Fertig</button>
+    </div>
+    <div class="house-grid" id="houseGrid"></div>
+  </div>
+</div>
+
+<div class="alarm hp" id="alarm" hidden role="alertdialog" aria-modal="true" aria-labelledby="aTitle">
   <div class="alarm-card">
     <div class="bell" id="aGhost" data-s="1"><span class="g1"></span><span class="g2"></span><span class="g3"></span></div>
     <span class="alarm-kicker">Erinnerung</span>
@@ -425,9 +474,21 @@ textarea.field { min-height: 76px; }
 (() => {
   const $ = (s) => document.querySelector(s);
   const LS_TASKS = 'todo-weinrot.tasks.v1', LS_UI = 'todo-weinrot.ui.v2';
-  const SWEET = ['Gut gemacht! 💚', 'Wieder eins geschafft ✨', 'Stolz auf dich 🥰', 'Du bist so fleißig 💕', 'Eins weniger, weiter so 🌸', 'Läuft bei dir 💫', 'Super gemacht ❤️', 'Yes! Erledigt 🎉', 'Du schaffst das alles 💪'];
+  const LS_HOUSE = 'todo-weinrot.house';
+  const HOUSES = {
+    gryffindor: { name: 'Gryffindor', accent: '#d0475c', metal: '#e3b552', ink: '#ffffff' },
+    slytherin:  { name: 'Slytherin',  accent: '#3fae72', metal: '#c3c9d1', ink: '#ffffff' },
+    ravenclaw:  { name: 'Ravenclaw',  accent: '#5b8ee6', metal: '#d19a62', ink: '#ffffff' },
+    hufflepuff: { name: 'Hufflepuff', accent: '#f0c23b', metal: '#f4dc8a', ink: '#1a1400' },
+  };
+  let house = (() => { try { const h = localStorage.getItem(LS_HOUSE); return HOUSES[h] ? h : 'gryffindor'; } catch { return 'gryffindor'; } })();
+  const SWEET = [
+    () => '10 Punkte für ' + HOUSES[house].name + '! 🏆', () => 'Das war magisch 🪄', () => 'Missetat begangen ✨',
+    () => 'Wingardium Leviosa, erledigt! 🪶', () => 'Gut gemacht! 💚', () => 'Wieder eins geschafft ✨', () => 'Stolz auf dich 🥰',
+    () => 'Du bist so fleißig 💕', () => 'Eins weniger, weiter so 🌸', () => 'Super gemacht ❤️', () => 'Yes! Erledigt 🎉', () => 'Du schaffst das alles 💪',
+  ];
   let lastSweet = -1;
-  function sweetMsg() { let i; do { i = Math.floor(Math.random() * SWEET.length); } while (i === lastSweet && SWEET.length > 1); lastSweet = i; return SWEET[i]; }
+  function sweetMsg() { let i; do { i = Math.floor(Math.random() * SWEET.length); } while (i === lastSweet && SWEET.length > 1); lastSweet = i; return SWEET[i](); }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lsGet = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -437,23 +498,46 @@ textarea.field { min-height: 76px; }
   /* Ghosts: stage 1 is an outlined wisp, stage 2 the evolved spiky ghost. Both follow currentColor. */
   const SVG1 = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none"><circle cx="16" cy="16" r="11.5" stroke="currentColor" stroke-width="2"/><ellipse cx="12.6" cy="14.8" rx="1.6" ry="2.1" fill="currentColor"/><ellipse cx="19.4" cy="14.8" rx="1.6" ry="2.1" fill="currentColor"/></svg>';
   const SVG2 = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M6.2 19.5C5.6 13.8 8 9.6 10.6 8.4L9.4 3.4 13.3 7.2 16 2.6 18.7 7.2 22.6 3.4 21.4 8.4C24 9.6 26.4 13.8 25.8 19.5 25.4 25 21.4 28.6 16 28.6S6.6 25 6.2 19.5Z"/><path fill="var(--ghost-detail)" d="M9.6 14.2 14.3 15.8 13.6 17.6C11.6 17.8 10.2 16.6 9.6 14.2ZM22.4 14.2 17.7 15.8 18.4 17.6C20.4 17.8 21.8 16.6 22.4 14.2ZM10.6 20.4Q16 22 21.4 20.4 16 26.2 10.6 20.4Z"/></svg>';
-  const ART = { gastly: 'img/gastly.webp', haunter: 'img/haunter.webp', gengar: 'img/gengar.webp', room: 'img/room.jpg' };
+  const ART = { gryffindor: 'img-hp/gryffindor.webp', slytherin: 'img-hp/slytherin.webp', ravenclaw: 'img-hp/ravenclaw.webp', hufflepuff: 'img-hp/hufflepuff.webp' };
+  const SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 4.5 5.6v6c0 4.6 3.1 8 7.5 9.6 4.4-1.6 7.5-5 7.5-9.6v-6z"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z" fill="currentColor" stroke="none"/></svg>';
   let hasArt = false;
   const artImg = (src) => '<img src="' + src + '" alt="" draggable="false">';
+  const crestHTML = (h) => hasArt ? artImg(ART[h]) : SHIELD;
+  function applyHouse() {
+    const H = HOUSES[house], r = document.documentElement.style;
+    r.setProperty('--accent', H.accent); r.setProperty('--accent-2', H.metal); r.setProperty('--accent-ink', H.ink);
+    $('#crestBtn').innerHTML = crestHTML(house);
+    $('#crestBtn').setAttribute('aria-label', 'Haus wählen, aktuell ' + H.name);
+    const g1 = $('#aGhost .g1'); g1.innerHTML = hasArt ? artImg(ART[house]) : ICON_BELL;
+    $('#aGhost').classList.toggle('art', hasArt);
+    const grid = $('#houseGrid'); grid.textContent = '';
+    for (const [key, h] of Object.entries(HOUSES)) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'house-opt'; b.setAttribute('aria-pressed', String(key === house));
+      b.style.setProperty('--hc', h.accent);
+      b.innerHTML = '<span class="pic">' + crestHTML(key) + '</span><span class="hn"></span>';
+      b.querySelector('.hn').textContent = h.name;
+      b.addEventListener('click', () => { house = key; try { localStorage.setItem(LS_HOUSE, key); } catch {} applyHouse(); render(); sparkle(b.querySelector('.pic')); });
+      grid.append(b);
+    }
+  }
   function loadArt() {
     const probe = new Image();
-    probe.onload = () => {
-      hasArt = true;
-      [ART.haunter, ART.gengar, ART.room].forEach(u => { const i = new Image(); i.src = u; });
-      const b = $('#aGhost');
-      b.classList.add('art');
-      b.querySelector('.g1').innerHTML = artImg(ART.gastly);
-      b.querySelector('.g2').innerHTML = artImg(ART.haunter);
-      b.querySelector('.g3').innerHTML = artImg(ART.gengar);
-      $('#alarm').classList.add('art');
-      render();
-    };
-    /* no artwork in this version */
+    probe.onload = () => { hasArt = true; Object.values(ART).forEach(u => { const i = new Image(); i.src = u; }); applyHouse(); render(); };
+    probe.src = ART[house];
+  }
+  function sparkle(anchor, n = 16) {
+    if (reduced || !anchor) return;
+    const r = anchor.getBoundingClientRect(), host = document.createElement('div');
+    host.className = 'spark'; host.setAttribute('aria-hidden', 'true');
+    host.style.left = (r.left + r.width / 2) + 'px'; host.style.top = (r.top + r.height / 2) + 'px';
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i'), a = (i / n) * Math.PI * 2 + Math.random() * .4, d = r.width * .45 + 20 + Math.random() * 40;
+      p.style.setProperty('--dx', (Math.cos(a) * d).toFixed(1) + 'px'); p.style.setProperty('--dy', (Math.sin(a) * d).toFixed(1) + 'px');
+      host.append(p);
+    }
+    document.body.append(host);
+    setTimeout(() => host.remove(), 900);
   }
   const ICON_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16V11a6 6 0 0 0-12 0v5l-1.5 2h15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 
@@ -639,10 +723,10 @@ textarea.field { min-height: 76px; }
     if (!empty.hidden) {
       empty.textContent = '';
       const allDone = openN === 0 && doneN > 0;
-      if (!loading && hasArt && !allDone) { const a = new Image(); a.className = 'empty-ava'; a.alt = ''; a.src = ART.gastly; empty.append(a); }
+      if (!loading && hasArt && !allDone) { const a = new Image(); a.className = 'empty-ava'; a.alt = ''; a.src = ART[house]; empty.append(a); }
       empty.append(loading ? 'Lädt …' : (allDone ? 'Alles erledigt' : 'Keine ToDos'));
-      if (!loading) { const s = document.createElement('small'); s.textContent = allDone ? 'Alles geschafft. Gönn dir was Schönes 💕' : 'Tippe unten auf „Neues ToDo“. Uhrzeit einfach mit reinschreiben, z. B. „15:00 Training“.'; empty.append(s); }
-      if (!loading && hasArt && allDone) { const f = document.createElement('div'); f.className = 'done-art'; const i = new Image(); i.alt = 'Gengar beim Zocken'; i.src = ART.room; f.append(i); empty.append(f); }
+      if (!loading) { const s = document.createElement('small'); s.textContent = allDone ? 'Missetat begangen ✨ Gönn dir was Schönes 💕' : 'Tippe unten auf „Neues ToDo“. Uhrzeit einfach mit reinschreiben, z. B. „15:00 Training“.'; empty.append(s); }
+      if (!loading && hasArt && allDone) { const f = document.createElement('div'); f.className = 'done-art crest'; const i = new Image(); i.alt = 'Wappen von ' + HOUSES[house].name; i.src = ART[house]; f.append(i); empty.append(f); }
     }
   }
 
@@ -775,6 +859,7 @@ textarea.field { min-height: 76px; }
       }
       const rowEl = state.els.get(id);
       if (rowEl) { const c = rowEl.querySelector('.check'); c.classList.remove('pop'); void c.offsetWidth; if (!reduced) c.classList.add('pop'); }
+      if (rowEl && !reduced) magicPop(rowEl.querySelector('.check'));
       toast(sweetMsg(), null, 'sweet');
       try { navigator.vibrate && navigator.vibrate(10); } catch {}
     } else {
@@ -783,17 +868,17 @@ textarea.field { min-height: 76px; }
     }
     render(); persist(id);
   }
-  function ghostPop(anchor) {
+  function magicPop(anchor) {
     if (!anchor) return;
     const r = anchor.getBoundingClientRect();
     const g = document.createElement('div');
-    g.className = 'ghost-pop';
+    g.className = 'ghost-pop art';
     g.setAttribute('aria-hidden', 'true');
     g.style.left = (r.left + r.width / 2) + 'px';
     g.style.top = (r.top + r.height / 2) + 'px';
-    if (hasArt) { g.classList.add('art'); g.innerHTML = '<span class="g1">' + artImg(ART.gastly) + '</span><span class="g2">' + artImg(ART.gengar) + '</span>'; }
-    else g.innerHTML = '<span class="g1">' + SVG1 + '</span><span class="g2">' + SVG2 + '</span>';
+    g.innerHTML = '<span style="color:var(--accent-2)">' + crestHTML(house) + '</span>';
     document.body.append(g);
+    sparkle(anchor, 12);
     setTimeout(() => g.remove(), 1500);
   }
   function startEdit(li, id) {
@@ -972,7 +1057,7 @@ textarea.field { min-height: 76px; }
     const { due, allDay } = readForm();
     if (!due) { toast('Wähl zuerst ein Datum.'); return; }
     const title = D.title.value.trim() || 'Erinnerung', msg = D.msg.value.trim() || title;
-    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ToDo Liste//DE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ToDo Liste Hogwarts//DE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
       'UID:' + (state.editId || newId()) + '-' + due + '@spukliste', 'DTSTAMP:' + icsUtc(Date.now())];
     if (allDay) { const d = new Date(due); L.push('DTSTART;VALUE=DATE:' + icsDay(d), 'DTEND;VALUE=DATE:' + icsDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))); }
     else L.push('DTSTART:' + icsUtc(due), 'DTEND:' + icsUtc(due + 15 * 60000));
@@ -1071,23 +1156,22 @@ textarea.field { min-height: 76px; }
     if (evolving) return;
     const t = state.tasks.get(state.alarmCurrent);
     stopRing();
-    { if (t && !t.done) toggleDone(t.id); showNextAlarm(); return; }
+    if (reduced || !hasArt) { if (t && !t.done) toggleDone(t.id); showNextAlarm(); return; }
     evolving = true;
-    const ag = $('#aGhost');
+    const ag = $('#aGhost'), img = ag.querySelector('.g1 img');
     ag.classList.add('evolve');
-    const frames = hasArt
-      ? ['1w', '2w', '1w', '2w', '1w', '2w', '2', '2w', '3w', '2w', '3w', '2w', '3w', '3']
-      : ['1w', '3w', '1w', '3w', '1w', '3w', '3w', '3'];
-    frames.forEach((f, i) => setTimeout(() => { ag.dataset.s = f[0]; ag.dataset.w = f[1] === 'w' ? '1' : '0'; }, i * 95));
+    const order = Object.keys(HOUSES), seq = [];
+    for (let i = 0; i < 11; i++) seq.push(order[(order.indexOf(house) + 1 + i) % 4]);
+    seq.push(house);
+    seq.forEach((h, i) => setTimeout(() => { if (img) img.src = ART[h]; ag.dataset.w = (i < seq.length - 1 && i % 3 === 0) ? '1' : '0'; }, i * 90 + (i > 8 ? (i - 8) * 60 : 0)));
+    const total = seq.length * 90 + 300;
+    setTimeout(() => sparkle(ag, 22), total - 150);
     try { navigator.vibrate && navigator.vibrate([20, 60, 20, 60, 40]); } catch {}
     setTimeout(() => {
-      evolving = false;
-      if (t && !state.tasks.get(t.id)?.done) {
-        state.tasks.set(t.id, { ...state.tasks.get(t.id), done: true, doneAt: Date.now() });
-        render(); persist(t.id);
-      }
+      evolving = false; ag.dataset.w = '0';
+      if (t && !state.tasks.get(t.id)?.done) toggleDone(t.id);
       showNextAlarm();
-    }, frames.length * 95 + 700);
+    }, total + 700);
   });
   $('#aSnooze').addEventListener('click', () => {
     const t = state.tasks.get(state.alarmCurrent);
@@ -1133,7 +1217,10 @@ textarea.field { min-height: 76px; }
   setInterval(checkAlarms, 5000);
   setInterval(render, 60000);
 
-  $('#aGhost .g1').innerHTML = ICON_BELL;
+  $('#crestBtn').addEventListener('click', () => { $('#houseSheet').hidden = false; $('#hDone').focus(); });
+  $('#hDone').addEventListener('click', () => { $('#houseSheet').hidden = true; $('#crestBtn').focus(); });
+  $('#houseSheet').addEventListener('click', (e) => { if (e.target.id === 'houseSheet') $('#houseSheet').hidden = true; });
+  applyHouse();
   loadArt();
   init();
 })();

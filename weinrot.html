@@ -71,7 +71,23 @@ h1 {
 .crest-btn:active { transform: scale(.92); }
 .crest-btn img, .crest-btn svg, .house-opt img, .house-opt svg { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
 .crest-btn svg { padding: 9px; color: var(--accent-2); }
-.hat-hero { display: block; width: 120px; height: 120px; margin: -6px auto -4px; object-fit: contain; animation: bob 3s ease-in-out infinite; }
+.hat-wrap { position: relative; display: grid; justify-items: center; padding-top: 52px; margin: -10px 0 -4px; }
+.hat-hero { display: block; width: 120px; height: 120px; object-fit: contain; animation: bob 3s ease-in-out infinite; transform-origin: 50% 85%; }
+.hat-hero.speak { animation: hatTalk .7s ease-in-out; }
+.bubble {
+  position: absolute; top: 0; left: 50%; transform: translateX(-28%); transform-origin: 20% 120%;
+  padding: 8px 16px; border-radius: 18px; background: var(--fg); color: var(--hc, var(--accent));
+  font: 700 21px/1.1 var(--display); letter-spacing: .04em; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0,0,0,.45); animation: bubblePop .45s cubic-bezier(.2,1.6,.4,1);
+}
+.bubble::after {
+  content: ""; position: absolute; left: 22%; bottom: -9px; width: 0; height: 0;
+  border-left: 7px solid transparent; border-right: 9px solid transparent; border-top: 10px solid var(--fg);
+}
+.bubble.out { animation: bubbleOut .25s ease-in forwards; }
+@keyframes bubblePop { 0% { transform: translateX(-28%) scale(.2); opacity: 0; } 100% { transform: translateX(-28%) scale(1); opacity: 1; } }
+@keyframes bubbleOut { to { transform: translateX(-28%) scale(.6); opacity: 0; } }
+@keyframes hatTalk { 0%, 100% { transform: rotate(0) scaleY(1); } 20% { transform: rotate(-6deg) scaleY(1.05); } 45% { transform: rotate(5deg) scaleY(.96); } 70% { transform: rotate(-3deg) scaleY(1.03); } }
 .house-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .house-opt {
   display: grid; justify-items: center; gap: 8px; padding: 14px 8px; border-radius: 16px; border: 0; cursor: pointer;
@@ -476,7 +492,10 @@ textarea.field { min-height: 76px; }
       <h2 id="hHead">Your House</h2>
       <button type="button" class="right" id="hDone">Done</button>
     </div>
-    <img class="hat-hero" id="hatHero" src="" alt="The Sorting Hat" hidden>
+    <div class="hat-wrap">
+      <div class="bubble" id="hatBubble" role="status" aria-live="polite" hidden></div>
+      <img class="hat-hero" id="hatHero" src="" alt="The Sorting Hat" hidden>
+    </div>
     <div class="house-grid" id="houseGrid"></div>
   </div>
 </div>
@@ -561,9 +580,20 @@ textarea.field { min-height: 76px; }
       b.style.setProperty('--hc', h.accent);
       b.innerHTML = '<span class="pic">' + crestHTML(key) + '</span><span class="hn"></span>';
       b.querySelector('.hn').textContent = h.name;
-      b.addEventListener('click', () => { house = key; try { localStorage.setItem(LS_HOUSE, key); } catch {} applyHouse(); render(); sparkle(b.querySelector('.pic')); });
+      b.addEventListener('click', () => { house = key; try { localStorage.setItem(LS_HOUSE, key); } catch {} applyHouse(); render(); sparkle(b.querySelector('.pic')); hatSays(h); });
       grid.append(b);
     }
+  }
+  let bubbleTimer = 0;
+  function hatSays(h) {
+    const bub = $('#hatBubble'), hat = $('#hatHero');
+    clearTimeout(bubbleTimer);
+    bub.classList.remove('out');
+    bub.textContent = h.name.toUpperCase() + '!';
+    bub.style.setProperty('--hc', h.accent);
+    bub.hidden = true; void bub.offsetWidth; bub.hidden = false;
+    hat.classList.remove('speak'); void hat.offsetWidth; hat.classList.add('speak');
+    bubbleTimer = setTimeout(() => { bub.classList.add('out'); bubbleTimer = setTimeout(() => { bub.hidden = true; }, 260); }, 2200);
   }
   function loadArt() {
     const probe = new Image();

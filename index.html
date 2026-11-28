@@ -7,13 +7,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Spukliste">
+<meta name="apple-mobile-web-app-title" content="ToDo Liste">
 <meta name="description" content="Erinnerungen-App im iOS-Stil, schwarz mit Lila, mit Datum, Uhrzeit und Wecker-Nachricht.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Spukliste</title>
+<title>ToDo Liste</title>
 </head>
 <body>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -106,6 +106,28 @@ h1 { margin: 0; flex: 1; color: var(--accent); font-size: 34px; font-weight: 700
   .info { opacity: 0; transition: opacity .15s; }
   .row:hover .info, .info:focus-visible { opacity: 1; }
 }
+.time-pill {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; margin-top: -1px;
+  padding: 2px 11px; border-radius: 999px; border: 0; background: var(--group); color: var(--fg);
+  font: 600 15px/20px var(--font); font-variant-numeric: tabular-nums; letter-spacing: 0; cursor: pointer; white-space: nowrap;
+}
+.time-pill svg { width: 12px; height: 12px; color: var(--accent); }
+.time-pill.next { background: color-mix(in srgb, var(--accent) 26%, var(--group)); color: var(--fg); }
+.time-pill.over { color: var(--danger); }
+.time-pill.over svg { color: var(--danger); }
+.row.done .time-pill { background: none; color: var(--muted); }
+.row.done .time-pill svg { color: var(--muted); }
+.info-space { flex: none; width: 30px; }
+@media (hover: hover) { .info-space { width: 30px; } }
+.draft-pill { background: color-mix(in srgb, var(--accent) 26%, var(--group)); cursor: default; }
+.gap { display: flex; align-items: center; gap: 12px; padding-left: 2px; height: 30px; }
+.gap-line { flex: none; width: 24px; align-self: stretch; display: flex; justify-content: center; }
+.gap-line::before { content: ""; border-left: 2px dotted var(--faint); margin: 3px 0; }
+.gap-label {
+  display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 999px;
+  font-size: 13px; color: var(--muted); background: color-mix(in srgb, var(--group) 55%, transparent); font-variant-numeric: tabular-nums;
+}
+.gap-label svg { width: 12px; height: 12px; }
 .empty { margin: 72px 0 0; text-align: center; color: var(--muted); font-size: 17px; }
 .empty small { display: block; margin-top: 6px; font-size: 15px; }
 
@@ -294,8 +316,8 @@ textarea.field { min-height: 76px; }
 
 <main class="app">
   <header class="top">
-    <h1>Spukliste</h1>
-    <span class="count" id="count" aria-label="Offene Erinnerungen"></span>
+    <h1>ToDo Liste</h1>
+    <span class="count" id="count" aria-label="Offene ToDos"></span>
   </header>
   <div class="done-bar" id="doneBar" hidden>
     <span id="doneInfo"></span><span aria-hidden="true">·</span>
@@ -307,9 +329,9 @@ textarea.field { min-height: 76px; }
     <li class="row">
       <span class="check" aria-hidden="true"></span>
       <div class="main"><div class="texts">
-        <label for="draftInput" class="vh">Neue Erinnerung</label>
-        <input class="draft-input" id="draftInput" type="text" maxlength="200" placeholder="Neue Erinnerung" enterkeyhint="next" autocomplete="off">
-      </div></div>
+        <label for="draftInput" class="vh">Neues ToDo</label>
+        <input class="draft-input" id="draftInput" type="text" maxlength="200" placeholder="Neues ToDo, z. B. 15:00 Training" enterkeyhint="next" autocomplete="off">
+      </div><span class="time-pill draft-pill" id="draftPill" hidden></span><span class="info-space" aria-hidden="true"></span></div>
     </li>
   </ul>
   <p class="empty" id="empty">Lädt …</p>
@@ -319,7 +341,7 @@ textarea.field { min-height: 76px; }
   <div class="bottom-inner">
     <button class="new-btn" id="newBtn" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 7v10M7 12h10" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round"/></svg>
-      Neue Erinnerung
+      Neues ToDo
     </button>
   </div>
 </div>
@@ -373,7 +395,7 @@ textarea.field { min-height: 76px; }
     <p class="foot" id="dNote"></p>
 
     <div class="group" id="dCalGroup" hidden><button type="button" class="cell-btn" id="dCal">Zum Kalender hinzufügen</button></div>
-    <div class="group"><button type="button" class="cell-btn danger" id="dDelete">Erinnerung löschen</button></div>
+    <div class="group"><button type="button" class="cell-btn danger" id="dDelete">ToDo löschen</button></div>
   </div>
 </div>
 
@@ -398,7 +420,7 @@ textarea.field { min-height: 76px; }
   const lsGet = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-  const APP_TITLE = 'Spukliste';
+  const APP_TITLE = 'ToDo Liste';
   const ICON_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg>';
   /* Ghosts: stage 1 is an outlined wisp, stage 2 the evolved spiky ghost. Both follow currentColor. */
   const SVG1 = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none"><circle cx="16" cy="16" r="11.5" stroke="currentColor" stroke-width="2"/><ellipse cx="12.6" cy="14.8" rx="1.6" ry="2.1" fill="currentColor"/><ellipse cx="19.4" cy="14.8" rx="1.6" ry="2.1" fill="currentColor"/></svg>';
@@ -429,7 +451,7 @@ textarea.field { min-height: 76px; }
     tasks: new Map(), els: new Map(),
     col: null, unsub: null, loadTimer: 0,
     chains: new Map(), pending: new Map(), loadingIds: new Set(),
-    showDone: ui.showDone === true, lingering: new Set(), drafting: false,
+    showDone: ui.showDone === true, lingering: new Set(), drafting: false, gapEls: new Map(), nextId: null, migrated: false,
     editId: null, alarmQueue: [], alarmCurrent: null,
   };
 
@@ -471,6 +493,37 @@ textarea.field { min-height: 76px; }
   }
   const fmtDue = (due, allDay) => allDay ? dayLabel(due) : dayLabel(due) + ', ' + hm(new Date(due));
   const isOver = (t) => !t.done && !!t.due && (t.allDay ? sod(t.due) + 864e5 <= Date.now() : t.due <= Date.now());
+  function fmtPill(due, allDay) {
+    if (allDay) return dayLabel(due);
+    const d = new Date(due);
+    return sod(due) === sod(Date.now()) ? hm(d) : dayLabel(due) + ' ' + hm(d);
+  }
+  function fmtSpan(ms) {
+    const min = Math.round(ms / 60000);
+    if (min < 60) return min + ' Min.';
+    const days = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+    const parts = [];
+    if (days) parts.push(days + (days === 1 ? ' Tag' : ' Tage'));
+    if (h) parts.push(h + ' Std.');
+    if (m && !days) parts.push(m + ' Min.');
+    return parts.join(' ');
+  }
+  /* Reads a time typed into the title: "15:00 Training", "Zahnarzt um 9 Uhr", "morgen 18:30 Kino". */
+  function parseTime(text) {
+    let s = ' ' + text + ' ', hh, mm, m;
+    const end = '(?=[\\s,!?.;]|$)';
+    if ((m = s.match(new RegExp('\\s(?:um\\s+)?([01]?\\d|2[0-3]):([0-5]\\d)(?:\\s*uhr)?' + end, 'i')))) { hh = +m[1]; mm = +m[2]; }
+    else if ((m = s.match(new RegExp('\\s(?:um\\s+)?([01]?\\d|2[0-3])\\.([0-5]\\d)\\s*uhr' + end, 'i')))) { hh = +m[1]; mm = +m[2]; }
+    else if ((m = s.match(new RegExp('\\s(?:um\\s+)?([01]?\\d|2[0-3])\\s*uhr' + end, 'i')))) { hh = +m[1]; mm = 0; }
+    if (hh === undefined) return null;
+    s = s.replace(m[0], ' ');
+    let day = 0;
+    const dm = s.match(/\s(übermorgen|morgen|heute)(?=[\s,!?.;]|$)/i);
+    if (dm) { const w = dm[1].toLowerCase(); day = w === 'übermorgen' ? 2 : w === 'morgen' ? 1 : 0; s = s.replace(dm[0], ' '); }
+    s = s.replace(/\s{2,}/g, ' ').trim();
+    const d = new Date(); d.setDate(d.getDate() + day); d.setHours(hh, mm, 0, 0);
+    return { text: s || 'Termin', due: d.getTime() };
+  }
   function defaultDue() { const d = new Date(); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1); return d; }
 
   /* ---------- Rows ---------- */
@@ -482,12 +535,14 @@ textarea.field { min-height: 76px; }
       '<div class="main"><div class="texts"><p class="title"></p>' +
       '<input class="edit" type="text" maxlength="200" hidden aria-label="Titel bearbeiten" autocomplete="off">' +
       '<div class="sub"></div></div>' +
+      '<button class="time-pill" type="button" hidden></button>' +
       '<button class="info" type="button">' + ICON_INFO + '</button></div>';
     li.querySelector('.edit').id = 'edit-' + id;
     li.querySelector('.check').addEventListener('click', () => toggleDone(id));
     li.querySelector('.title').addEventListener('click', () => startEdit(li, id));
     li.querySelector('.info').addEventListener('click', () => openDetail(id));
     li.querySelector('.sub').addEventListener('click', () => openDetail(id));
+    li.querySelector('.time-pill').addEventListener('click', () => openDetail(id));
     li.addEventListener('animationend', (e) => { if (e.target === li) li.classList.remove('enter'); });
     return li;
   }
@@ -497,12 +552,14 @@ textarea.field { min-height: 76px; }
     if (!li.classList.contains('editing')) li.querySelector('.title').textContent = t.text;
     const sub = li.querySelector('.sub');
     sub.textContent = '';
+    const pill = li.querySelector('.time-pill');
+    pill.hidden = !t.due;
     if (t.due) {
-      const s = document.createElement('span');
-      s.className = 'due' + (isOver(t) ? ' over' : '');
-      if (t.alarm) s.insertAdjacentHTML('afterbegin', ICON_BELL);
-      s.append(document.createTextNode(fmtDue(t.due, t.allDay)));
-      sub.append(s);
+      pill.textContent = '';
+      pill.className = 'time-pill' + (isOver(t) ? ' over' : '') + (state.nextId === t.id ? ' next' : '');
+      if (t.alarm && !t.done) pill.insertAdjacentHTML('afterbegin', ICON_BELL);
+      pill.append(document.createTextNode(fmtPill(t.due, t.allDay)));
+      pill.setAttribute('aria-label', 'Zeit: ' + fmtDue(t.due, t.allDay));
     }
     if (t.notes.trim()) {
       const n = document.createElement('span');
@@ -529,14 +586,34 @@ textarea.field { min-height: 76px; }
     const visible = all.filter(t => !t.done || state.showDone || state.lingering.has(t.id)).sort(cmp);
     for (const [id, el] of state.els) if (!state.tasks.has(id)) { el.remove(); state.els.delete(id); }
     const list = $('#list');
+    const now = Date.now();
+    const upcoming = all.filter(t => !t.done && t.due && !t.allDay && t.due > now).sort((a, b) => a.due - b.due)[0];
+    state.nextId = upcoming ? upcoming.id : null;
+    const timed = (t) => t && !t.done && t.due && !t.allDay;
+    const nodes = [];
+    const usedGaps = new Set();
     visible.forEach((t, i) => {
+      const prev = visible[i - 1];
+      if (timed(t) && timed(prev) && t.due > prev.due) {
+        let g = state.gapEls.get(t.id);
+        if (!g) {
+          g = document.createElement('li');
+          g.className = 'gap'; g.setAttribute('aria-hidden', 'true');
+          g.innerHTML = '<span class="gap-line"></span><span class="gap-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span></span></span>';
+          state.gapEls.set(t.id, g);
+        }
+        g.querySelector('.gap-label > span').textContent = fmtSpan(t.due - prev.due) + ' dazwischen';
+        usedGaps.add(t.id);
+        nodes.push(g);
+      }
       let el = state.els.get(t.id);
       if (!el) { el = createRow(t.id); state.els.set(t.id, el); if (state.ready && !reduced) el.classList.add('enter'); }
       updateRow(el, t);
-      const at = list.children[i];
-      if (at !== el) list.insertBefore(el, at || null);
+      nodes.push(el);
     });
-    while (list.children.length > visible.length) list.children[visible.length].remove();
+    for (const [id, g] of state.gapEls) if (!usedGaps.has(id)) { g.remove(); state.gapEls.delete(id); }
+    nodes.forEach((el, i) => { const at = list.children[i]; if (at !== el) list.insertBefore(el, at || null); });
+    while (list.children.length > nodes.length) list.children[nodes.length].remove();
 
     $('#count').textContent = openN || '';
     $('#doneBar').hidden = doneN === 0;
@@ -551,8 +628,8 @@ textarea.field { min-height: 76px; }
       empty.textContent = '';
       const allDone = openN === 0 && doneN > 0;
       if (!loading && hasArt && !allDone) { const a = new Image(); a.className = 'empty-ava'; a.alt = ''; a.src = ART.gastly; empty.append(a); }
-      empty.append(loading ? 'Lädt …' : (allDone ? 'Alles erledigt' : 'Keine Erinnerungen'));
-      if (!loading) { const s = document.createElement('small'); s.textContent = allDone ? 'Zeit zum Zocken.' : 'Tippe unten auf „Neue Erinnerung“.'; empty.append(s); }
+      empty.append(loading ? 'Lädt …' : (allDone ? 'Alles erledigt' : 'Keine ToDos'));
+      if (!loading) { const s = document.createElement('small'); s.textContent = allDone ? 'Zeit zum Zocken.' : 'Tippe unten auf „Neues ToDo“. Uhrzeit einfach mit reinschreiben, z. B. „15:00 Training“.'; empty.append(s); }
       if (!loading && hasArt && allDone) { const f = document.createElement('div'); f.className = 'done-art'; const i = new Image(); i.alt = 'Gengar beim Zocken'; i.src = ART.room; f.append(i); empty.append(f); }
     }
   }
@@ -604,7 +681,7 @@ textarea.field { min-height: 76px; }
     for (const d of Array.isArray(saved) ? saved : []) { const t = sanitize(d && d.id, d); if (t) m.set(t.id, t); }
     for (const t of state.tasks.values()) m.set(t.id, t);
     state.tasks = m; state.mode = 'local'; state.ready = true; state.loadingIds.clear();
-    saveLocal(); render(); checkAlarms();
+    saveLocal(); render(); migrateTimes(); checkAlarms();
   }
   function subscribe() {
     state.unsub = state.col.onSnapshot((snap) => {
@@ -617,7 +694,9 @@ textarea.field { min-height: 76px; }
       state.tasks = next;
       if (!snap.metadata.fromCache) { clearTimeout(state.loadTimer); state.synced = true; }
       state.ready = true;
-      render(); checkAlarms();
+      render();
+      if (state.synced) migrateTimes();
+      checkAlarms();
     }, () => {
       clearTimeout(state.loadTimer);
       state.ready = true;
@@ -648,11 +727,25 @@ textarea.field { min-height: 76px; }
 
   /* ---------- Actions ---------- */
   function upsert(t) { state.tasks.set(t.id, t); render(); persist(t.id); }
-  function addTask(text) { upsert({ id: newId(), text, notes: '', due: null, allDay: false, alarm: false, msg: '', fired: false, done: false, createdAt: Date.now(), doneAt: null }); }
+  function addTask(raw) {
+    const p = parseTime(raw);
+    upsert({ id: newId(), text: p ? p.text : raw, notes: '', due: p ? p.due : null, allDay: false, alarm: !!p, msg: '', fired: false, done: false, createdAt: Date.now(), doneAt: null });
+    if (p) { unlockAudio(); askNotify(); }
+  }
+  /* Older entries like "12:00 Zocken" get their time moved into the pill once. */
+  function migrateTimes() {
+    if (state.migrated) return;
+    state.migrated = true;
+    for (const t of [...state.tasks.values()]) {
+      if (t.done || t.due) continue;
+      const p = parseTime(t.text);
+      if (p) upsert({ ...t, text: p.text, due: p.due, allDay: false, alarm: true, fired: p.due <= Date.now() });
+    }
+  }
   function removeTask(id) {
     const t = state.tasks.get(id); if (!t) return;
     state.tasks.delete(id); render(); persist(id);
-    toast('Erinnerung gelöscht', () => upsert(t));
+    toast('ToDo gelöscht', () => upsert(t));
   }
   function toggleDone(id) {
     const t = state.tasks.get(id); if (!t) return;
@@ -703,6 +796,8 @@ textarea.field { min-height: 76px; }
       if (save && cur) {
         const v = inp.value.trim();
         if (!v) { removeTask(id); return; }
+        const p = parseTime(v);
+        if (p) { upsert({ ...cur, text: p.text, due: p.due, allDay: false, alarm: true, fired: false }); return; }
         if (v !== cur.text) { upsert({ ...cur, text: v }); return; }
       }
       render();
@@ -722,12 +817,18 @@ textarea.field { min-height: 76px; }
     draftInput.focus();
     try { $('#draftList').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); } catch {}
   }
-  function closeDraft() { state.drafting = false; draftInput.value = ''; render(); }
+  function closeDraft() { state.drafting = false; draftInput.value = ''; updateDraftPill(); render(); }
+  function updateDraftPill() {
+    const p = parseTime(draftInput.value), pill = $('#draftPill');
+    pill.hidden = !p;
+    if (p) { pill.textContent = ''; pill.insertAdjacentHTML('afterbegin', ICON_BELL); pill.append(document.createTextNode(fmtPill(p.due, false))); }
+  }
+  draftInput.addEventListener('input', updateDraftPill);
   draftInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       const v = draftInput.value.trim();
-      if (v) { addTask(v); draftInput.value = ''; } else draftInput.blur();
+      if (v) { addTask(v); draftInput.value = ''; updateDraftPill(); } else draftInput.blur();
     } else if (e.key === 'Escape') { draftInput.value = ''; draftInput.blur(); }
   });
   draftInput.addEventListener('blur', () => {
@@ -739,7 +840,7 @@ textarea.field { min-height: 76px; }
   $('#newBtn').addEventListener('click', () => {
     if (state.drafting) {
       const v = draftInput.value.trim();
-      if (v) { addTask(v); draftInput.value = ''; }
+      if (v) { addTask(v); draftInput.value = ''; updateDraftPill(); }
       draftInput.focus();
       return;
     }
@@ -858,7 +959,7 @@ textarea.field { min-height: 76px; }
     const { due, allDay } = readForm();
     if (!due) { toast('Wähl zuerst ein Datum.'); return; }
     const title = D.title.value.trim() || 'Erinnerung', msg = D.msg.value.trim() || title;
-    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Spukliste//DE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ToDo Liste//DE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
       'UID:' + (state.editId || newId()) + '-' + due + '@spukliste', 'DTSTAMP:' + icsUtc(Date.now())];
     if (allDay) { const d = new Date(due); L.push('DTSTART;VALUE=DATE:' + icsDay(d), 'DTEND;VALUE=DATE:' + icsDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))); }
     else L.push('DTSTART:' + icsUtc(due), 'DTEND:' + icsUtc(due + 15 * 60000));
@@ -1002,7 +1103,7 @@ textarea.field { min-height: 76px; }
     if (!done.length) return;
     for (const t of done) { state.tasks.delete(t.id); state.lingering.delete(t.id); persist(t.id); }
     render();
-    toast(done.length === 1 ? '1 Erinnerung gelöscht' : done.length + ' Erinnerungen gelöscht', () => {
+    toast(done.length === 1 ? '1 ToDo gelöscht' : done.length + ' ToDos gelöscht', () => {
       for (const t of done) { state.tasks.set(t.id, t); persist(t.id); }
       render();
     });

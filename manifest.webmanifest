@@ -1,6 +1,6 @@
 {
-  "name": "Spukliste",
-  "short_name": "Spukliste",
+  "name": "ToDo Liste",
+  "short_name": "ToDo Liste",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

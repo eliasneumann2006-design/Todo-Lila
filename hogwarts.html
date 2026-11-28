@@ -524,7 +524,20 @@ textarea.field { min-height: 76px; }
     ravenclaw:  { name: 'Ravenclaw',  accent: '#5b8ee6', metal: '#d19a62', ink: '#ffffff' },
     hufflepuff: { name: 'Hufflepuff', accent: '#f0c23b', metal: '#f4dc8a', ink: '#1a1400' },
   };
-  let house = (() => { try { const h = localStorage.getItem(LS_HOUSE); return HOUSES[h] ? h : 'gryffindor'; } catch { return 'gryffindor'; } })();
+  let house = (() => {
+    try { const h = localStorage.getItem(LS_HOUSE); if (HOUSES[h]) return h; } catch {}
+    const fromLink = (location.hash || '').slice(1).toLowerCase();
+    return HOUSES[fromLink] ? fromLink : 'gryffindor';
+  })();
+  /* The house is kept in three places, so it survives browsers that forget local storage:
+     browser storage, the page's #house (kept when the page is added to the home screen), and the account (Claude version). */
+  function rememberHouse() {
+    try { localStorage.setItem(LS_HOUSE, house); } catch {}
+    try { history.replaceState(null, '', '#' + house); } catch {}
+    if (state.mode === 'cloud' && state.col) {
+      queueWrite('pref.house', async () => { if (state.mode === 'cloud') await state.col.doc('pref.house').set({ house }); });
+    }
+  }
   const SWEET = [
     () => '10 points to ' + HOUSES[house].name + '! 🏆', () => 'That was magical 🪄', () => 'Mischief managed ✨',
     () => 'Wingardium Leviosa, done! 🪶', () => 'Well done! 💚', () => 'Another one done ✨', () => 'So proud of you 🥰',
@@ -580,7 +593,7 @@ textarea.field { min-height: 76px; }
       b.style.setProperty('--hc', h.accent);
       b.innerHTML = '<span class="pic">' + crestHTML(key) + '</span><span class="hn"></span>';
       b.querySelector('.hn').textContent = h.name;
-      b.addEventListener('click', () => { house = key; try { localStorage.setItem(LS_HOUSE, key); } catch {} applyHouse(); render(); sparkle(b.querySelector('.pic')); hatSays(h); });
+      b.addEventListener('click', () => { house = key; rememberHouse(); applyHouse(); render(); sparkle(b.querySelector('.pic')); hatSays(h); });
       grid.append(b);
     }
   }
@@ -857,7 +870,19 @@ textarea.field { min-height: 76px; }
   function subscribe() {
     state.unsub = state.col.onSnapshot((snap) => {
       const next = new Map();
-      for (const d of snap.docs) { const t = sanitize(d.id, d.data()); if (t) next.set(t.id, t); }
+      for (const d of snap.docs) {
+        if (d.id === 'pref.house') {
+          const h = d.data() && d.data().house;
+          if (HOUSES[h] && h !== house && !state.pending.has('pref.house')) {
+            house = h;
+            try { localStorage.setItem(LS_HOUSE, house); } catch {}
+            try { history.replaceState(null, '', '#' + house); } catch {}
+            applyHouse();
+          }
+          continue;
+        }
+        const t = sanitize(d.id, d.data()); if (t) next.set(t.id, t);
+      }
       for (const key of state.pending.keys()) {
         const local = state.tasks.get(key);
         if (local) next.set(key, local); else next.delete(key);
@@ -1298,6 +1323,7 @@ textarea.field { min-height: 76px; }
   $('#crestBtn').addEventListener('click', () => { $('#houseSheet').hidden = false; $('#hDone').focus(); });
   $('#hDone').addEventListener('click', () => { $('#houseSheet').hidden = true; $('#crestBtn').focus(); });
   $('#houseSheet').addEventListener('click', (e) => { if (e.target.id === 'houseSheet') $('#houseSheet').hidden = true; });
+  try { if (location.hash.slice(1) !== house) history.replaceState(null, '', '#' + house); } catch {}
   applyHouse();
   loadArt();
   init();

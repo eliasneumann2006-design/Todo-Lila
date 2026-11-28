@@ -1,7 +1,7 @@
 {
-  "name": "ToDo Liste Hogwarts",
-  "short_name": "ToDo Liste",
-  "lang": "de",
+  "name": "To-Do List Hogwarts",
+  "short_name": "To-Do List",
+  "lang": "en",
   "start_url": "./weinrot.html",
   "scope": "./",
   "id": "./weinrot.html",

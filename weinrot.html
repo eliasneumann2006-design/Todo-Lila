@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ToDo Liste">
-<meta name="description" content="Erinnerungen-App im iOS-Stil, schwarz mit Lila, mit Datum, Uhrzeit und Wecker-Nachricht.">
+<meta name="description" content="Hogwarts to-do list: pick your house, colours and crest follow.">
 <link rel="manifest" href="manifest-weinrot.webmanifest">
 <link rel="icon" type="image/png" href="icon-weinrot-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-weinrot.png">
@@ -382,13 +382,13 @@ textarea.field { min-height: 76px; }
 
 <main class="app">
   <header class="top">
-    <button class="crest-btn" id="crestBtn" type="button" aria-label="Haus wählen" title="Haus wählen"></button>
-    <h1>ToDo Liste</h1>
-    <span class="count" id="count" aria-label="Offene ToDos"></span>
+    <button class="crest-btn" id="crestBtn" type="button" aria-label="Choose your house" title="Choose your house"></button>
+    <h1>To-Do List</h1>
+    <span class="count" id="count" aria-label="Open to-dos"></span>
   </header>
   <div class="done-bar" id="doneBar" hidden>
     <span id="doneInfo"></span><span aria-hidden="true">·</span>
-    <button type="button" id="clearDone">Löschen</button>
+    <button type="button" id="clearDone">Clear</button>
     <button type="button" id="toggleDone" class="push"></button>
   </div>
   <ul class="list" id="list"></ul>
@@ -396,73 +396,73 @@ textarea.field { min-height: 76px; }
     <li class="row">
       <span class="check" aria-hidden="true"></span>
       <div class="main"><div class="texts">
-        <label for="draftInput" class="vh">Neues ToDo</label>
-        <input class="draft-input" id="draftInput" type="text" maxlength="200" placeholder="Neues ToDo, z. B. 15:00 Training" enterkeyhint="next" autocomplete="off">
+        <label for="draftInput" class="vh">New to-do</label>
+        <input class="draft-input" id="draftInput" type="text" maxlength="200" placeholder="New to-do, e.g. 15:00 Training" enterkeyhint="next" autocomplete="off">
       </div><span class="time-pill draft-pill" id="draftPill" hidden></span><span class="info-space" aria-hidden="true"></span></div>
     </li>
   </ul>
-  <p class="empty" id="empty">Lädt …</p>
+  <p class="empty" id="empty">Loading …</p>
 </main>
 
 <div class="bottom">
   <div class="bottom-inner">
     <button class="new-btn" id="newBtn" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 7v10M7 12h10" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round"/></svg>
-      Neues ToDo
+      New To-Do
     </button>
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">Rückgängig</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
 
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dHead">
     <div class="nav">
-      <button type="button" class="left" id="dCancel">Abbrechen</button>
+      <button type="button" class="left" id="dCancel">Cancel</button>
       <h2 id="dHead">Details</h2>
-      <button type="button" class="right" id="dSave">Fertig</button>
+      <button type="button" class="right" id="dSave">Done</button>
     </div>
     <div class="group">
-      <label for="dTitle" class="vh">Titel</label>
-      <input class="field" id="dTitle" type="text" maxlength="200" placeholder="Titel" autocomplete="off">
-      <label for="dNotes" class="vh">Notizen</label>
-      <textarea class="field" id="dNotes" maxlength="2000" placeholder="Notizen" rows="3"></textarea>
+      <label for="dTitle" class="vh">Title</label>
+      <input class="field" id="dTitle" type="text" maxlength="200" placeholder="Title" autocomplete="off">
+      <label for="dNotes" class="vh">Notes</label>
+      <textarea class="field" id="dNotes" maxlength="2000" placeholder="Notes" rows="3"></textarea>
     </div>
 
     <div class="group">
       <div class="cell">
         <span class="ic red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-        <div class="lbl">Datum<small id="dDateSub"></small></div>
-        <label class="switch"><input type="checkbox" id="dHasDate" aria-label="Datum"><span></span></label>
+        <div class="lbl">Date<small id="dDateSub"></small></div>
+        <label class="switch"><input type="checkbox" id="dHasDate" aria-label="Date"><span></span></label>
       </div>
-      <div class="subcell" id="dDateRow"><label for="dDate" class="vh">Datum wählen</label><input type="date" id="dDate"></div>
+      <div class="subcell" id="dDateRow"><label for="dDate" class="vh">Pick a date</label><input type="date" id="dDate"></div>
       <div class="cell">
         <span class="ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
-        <div class="lbl">Uhrzeit<small id="dTimeSub"></small></div>
-        <label class="switch"><input type="checkbox" id="dHasTime" aria-label="Uhrzeit"><span></span></label>
+        <div class="lbl">Time<small id="dTimeSub"></small></div>
+        <label class="switch"><input type="checkbox" id="dHasTime" aria-label="Time"><span></span></label>
       </div>
-      <div class="subcell" id="dTimeRow"><label for="dTime" class="vh">Uhrzeit wählen</label><input type="time" id="dTime"></div>
+      <div class="subcell" id="dTimeRow"><label for="dTime" class="vh">Pick a time</label><input type="time" id="dTime"></div>
     </div>
 
     <div class="chips" id="chips">
-      <button type="button" class="chip" data-preset="15m">In 15 Min.</button>
-      <button type="button" class="chip" data-preset="1h">In 1 Std.</button>
-      <button type="button" class="chip" data-preset="eve" id="chipEve">Heute 18:00</button>
-      <button type="button" class="chip" data-preset="tom">Morgen 9:00</button>
+      <button type="button" class="chip" data-preset="15m">In 15 min</button>
+      <button type="button" class="chip" data-preset="1h">In 1 hour</button>
+      <button type="button" class="chip" data-preset="eve" id="chipEve">Today 18:00</button>
+      <button type="button" class="chip" data-preset="tom">Tomorrow 9:00</button>
     </div>
 
     <div class="group">
       <div class="cell">
         <span class="ic purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16V11a6 6 0 0 0-12 0v5l-1.5 2h15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
-        <div class="lbl">Wecker<small id="dAlarmSub"></small></div>
-        <label class="switch"><input type="checkbox" id="dAlarm" aria-label="Wecker"><span></span></label>
+        <div class="lbl">Alarm<small id="dAlarmSub"></small></div>
+        <label class="switch"><input type="checkbox" id="dAlarm" aria-label="Alarm"><span></span></label>
       </div>
-      <div class="subcell" id="dMsgRow"><label for="dMsg" class="vh">Wecker-Nachricht</label><input type="text" id="dMsg" maxlength="200" placeholder="Nachricht (optional)" autocomplete="off"></div>
+      <div class="subcell" id="dMsgRow"><label for="dMsg" class="vh">Alarm message</label><input type="text" id="dMsg" maxlength="200" placeholder="Message (optional)" autocomplete="off"></div>
     </div>
     <p class="foot" id="dNote"></p>
 
-    <div class="group" id="dCalGroup" hidden><button type="button" class="cell-btn" id="dCal">Zum Kalender hinzufügen</button></div>
-    <div class="group"><button type="button" class="cell-btn danger" id="dDelete">ToDo löschen</button></div>
+    <div class="group" id="dCalGroup" hidden><button type="button" class="cell-btn" id="dCal">Add to Calendar</button></div>
+    <div class="group"><button type="button" class="cell-btn danger" id="dDelete">Delete To-Do</button></div>
   </div>
 </div>
 
@@ -470,8 +470,8 @@ textarea.field { min-height: 76px; }
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="hHead">
     <div class="nav">
       <span></span>
-      <h2 id="hHead">Dein Haus</h2>
-      <button type="button" class="right" id="hDone">Fertig</button>
+      <h2 id="hHead">Your House</h2>
+      <button type="button" class="right" id="hDone">Done</button>
     </div>
     <div class="house-grid" id="houseGrid"></div>
   </div>
@@ -480,12 +480,12 @@ textarea.field { min-height: 76px; }
 <div class="alarm hp" id="alarm" hidden role="alertdialog" aria-modal="true" aria-labelledby="aTitle">
   <div class="alarm-card">
     <div class="bell" id="aGhost" data-s="1"><span class="g1"></span><span class="g2"></span><span class="g3"></span></div>
-    <span class="alarm-kicker">Erinnerung</span>
+    <span class="alarm-kicker">Reminder</span>
     <h2 class="alarm-title" id="aTitle"></h2>
     <p class="alarm-msg" id="aMsg"></p>
     <p class="alarm-time" id="aTime"></p>
-    <button type="button" class="alarm-btn primary" id="aDone">Erledigt</button>
-    <button type="button" class="alarm-btn" id="aSnooze">In 10 Minuten nochmal</button>
+    <button type="button" class="alarm-btn primary" id="aDone">Done</button>
+    <button type="button" class="alarm-btn" id="aSnooze">Remind me in 10 minutes</button>
     <button type="button" class="alarm-btn plain" id="aOk">OK</button>
   </div>
 </div>
@@ -503,9 +503,9 @@ textarea.field { min-height: 76px; }
   };
   let house = (() => { try { const h = localStorage.getItem(LS_HOUSE); return HOUSES[h] ? h : 'gryffindor'; } catch { return 'gryffindor'; } })();
   const SWEET = [
-    () => '10 Punkte für ' + HOUSES[house].name + '! 🏆', () => 'Das war magisch 🪄', () => 'Missetat begangen ✨',
-    () => 'Wingardium Leviosa, erledigt! 🪶', () => 'Gut gemacht! 💚', () => 'Wieder eins geschafft ✨', () => 'Stolz auf dich 🥰',
-    () => 'Du bist so fleißig 💕', () => 'Eins weniger, weiter so 🌸', () => 'Super gemacht ❤️', () => 'Yes! Erledigt 🎉', () => 'Du schaffst das alles 💪',
+    () => '10 points to ' + HOUSES[house].name + '! 🏆', () => 'That was magical 🪄', () => 'Mischief managed ✨',
+    () => 'Wingardium Leviosa, done! 🪶', () => 'Well done! 💚', () => 'Another one done ✨', () => 'So proud of you 🥰',
+    () => "You're so hardworking 💕", () => 'One less, keep going 🌸', () => 'Great job ❤️', () => 'Yes! Done 🎉', () => "You've got this 💪",
   ];
   let lastSweet = -1;
   function sweetMsg() { let i; do { i = Math.floor(Math.random() * SWEET.length); } while (i === lastSweet && SWEET.length > 1); lastSweet = i; return SWEET[i](); }
@@ -528,7 +528,7 @@ textarea.field { min-height: 76px; }
     r.setProperty('--accent', H.accent); r.setProperty('--accent-2', H.metal); r.setProperty('--accent-ink', H.ink);
     if (hasArt) r.setProperty('--crest', 'url("' + ART[house] + '")');
     $('#crestBtn').innerHTML = crestHTML(house);
-    $('#crestBtn').setAttribute('aria-label', 'Haus wählen, aktuell ' + H.name);
+    $('#crestBtn').setAttribute('aria-label', 'Choose your house, currently ' + H.name);
     const g1 = $('#aGhost .g1'); g1.innerHTML = hasArt ? artImg(ART[house]) : ICON_BELL;
     $('#aGhost').classList.toggle('art', hasArt);
     const grid = $('#houseGrid'); grid.textContent = '';
@@ -601,12 +601,12 @@ textarea.field { min-height: 76px; }
   const sod = (ts) => { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
   function dayLabel(ts) {
     const diff = Math.round((sod(ts) - sod(Date.now())) / 864e5);
-    if (diff === 0) return 'Heute';
-    if (diff === 1) return 'Morgen';
-    if (diff === -1) return 'Gestern';
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Tomorrow';
+    if (diff === -1) return 'Yesterday';
     const d = new Date(ts), o = { weekday: 'short', day: 'numeric', month: 'short' };
     if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
-    return d.toLocaleDateString('de-DE', o);
+    return d.toLocaleDateString('en-GB', o);
   }
   const fmtDue = (due, allDay) => allDay ? dayLabel(due) : dayLabel(due) + ', ' + hm(new Date(due));
   const isOver = (t) => !t.done && !!t.due && (t.allDay ? sod(t.due) + 864e5 <= Date.now() : t.due <= Date.now());
@@ -617,29 +617,30 @@ textarea.field { min-height: 76px; }
   }
   function fmtSpan(ms) {
     const min = Math.round(ms / 60000);
-    if (min < 60) return min + ' Min.';
+    if (min < 60) return min + ' min';
     const days = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
     const parts = [];
-    if (days) parts.push(days + (days === 1 ? ' Tag' : ' Tage'));
-    if (h) parts.push(h + ' Std.');
-    if (m && !days) parts.push(m + ' Min.');
+    if (days) parts.push(days + (days === 1 ? ' day' : ' days'));
+    if (h) parts.push(h + ' h');
+    if (m && !days) parts.push(m + ' min');
     return parts.join(' ');
   }
   /* Reads a time typed into the title: "15:00 Training", "Zahnarzt um 9 Uhr", "morgen 18:30 Kino". */
   function parseTime(text) {
     let s = ' ' + text + ' ', hh, mm, m;
     const end = '(?=[\\s,!?.;]|$)';
-    if ((m = s.match(new RegExp('\\s(?:um\\s+)?([01]?\\d|2[0-3]):([0-5]\\d)(?:\\s*uhr)?' + end, 'i')))) { hh = +m[1]; mm = +m[2]; }
-    else if ((m = s.match(new RegExp('\\s(?:um\\s+)?([01]?\\d|2[0-3])\\.([0-5]\\d)\\s*uhr' + end, 'i')))) { hh = +m[1]; mm = +m[2]; }
-    else if ((m = s.match(new RegExp('\\s(?:um\\s+)?([01]?\\d|2[0-3])\\s*uhr' + end, 'i')))) { hh = +m[1]; mm = 0; }
+    if ((m = s.match(new RegExp('\\s(?:(?:um|at)\\s+)?([01]?\\d|2[0-3]):([0-5]\\d)(?:\\s*(?:uhr|o\'clock))?' + end, 'i')))) { hh = +m[1]; mm = +m[2]; }
+    else if ((m = s.match(new RegExp('\\s(?:(?:um|at)\\s+)?([01]?\\d|2[0-3])\\.([0-5]\\d)\\s*uhr' + end, 'i')))) { hh = +m[1]; mm = +m[2]; }
+    else if ((m = s.match(new RegExp('\\s(?:(?:um|at)\\s+)?([01]?\\d|2[0-3])\\s*(?:uhr|o\'clock)' + end, 'i')))) { hh = +m[1]; mm = 0; }
+    else if ((m = s.match(new RegExp('\\s(?:um|at)\\s+([01]?\\d|2[0-3])' + end, 'i')))) { hh = +m[1]; mm = 0; }
     if (hh === undefined) return null;
     s = s.replace(m[0], ' ');
     let day = 0;
-    const dm = s.match(/\s(übermorgen|morgen|heute)(?=[\s,!?.;]|$)/i);
-    if (dm) { const w = dm[1].toLowerCase(); day = w === 'übermorgen' ? 2 : w === 'morgen' ? 1 : 0; s = s.replace(dm[0], ' '); }
+    const dm = s.match(/\s(übermorgen|morgen|heute|tomorrow|today|tonight)(?=[\s,!?.;]|$)/i);
+    if (dm) { const w = dm[1].toLowerCase(); day = w === 'übermorgen' ? 2 : (w === 'morgen' || w === 'tomorrow') ? 1 : 0; s = s.replace(dm[0], ' '); }
     s = s.replace(/\s{2,}/g, ' ').trim();
     const d = new Date(); d.setDate(d.getDate() + day); d.setHours(hh, mm, 0, 0);
-    return { text: s || 'Termin', due: d.getTime() };
+    return { text: s || 'Appointment', due: d.getTime() };
   }
   function defaultDue() { const d = new Date(); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1); return d; }
 
@@ -650,7 +651,7 @@ textarea.field { min-height: 76px; }
     li.innerHTML =
       '<button class="check" type="button"></button>' +
       '<div class="main"><div class="texts"><p class="title"></p>' +
-      '<input class="edit" type="text" maxlength="200" hidden aria-label="Titel bearbeiten" autocomplete="off">' +
+      '<input class="edit" type="text" maxlength="200" hidden aria-label="Edit title" autocomplete="off">' +
       '<div class="sub"></div></div>' +
       '<button class="time-pill" type="button" hidden></button>' +
       '<button class="info" type="button">' + ICON_INFO + '</button></div>';
@@ -676,7 +677,7 @@ textarea.field { min-height: 76px; }
       pill.className = 'time-pill' + (isOver(t) ? ' over' : '') + (state.nextId === t.id ? ' next' : '');
       if (t.alarm && !t.done) pill.insertAdjacentHTML('afterbegin', ICON_BELL);
       pill.append(document.createTextNode(fmtPill(t.due, t.allDay)));
-      pill.setAttribute('aria-label', 'Zeit: ' + fmtDue(t.due, t.allDay));
+      pill.setAttribute('aria-label', 'Time: ' + fmtDue(t.due, t.allDay));
     }
     if (t.notes.trim()) {
       const n = document.createElement('span');
@@ -684,7 +685,7 @@ textarea.field { min-height: 76px; }
       n.textContent = t.notes.trim().split('\n')[0];
       sub.append(n);
     }
-    li.querySelector('.check').setAttribute('aria-label', (t.done ? 'Nicht erledigt: ' : 'Erledigt: ') + t.text);
+    li.querySelector('.check').setAttribute('aria-label', (t.done ? 'Mark as not done: ' : 'Mark as done: ') + t.text);
     li.querySelector('.info').setAttribute('aria-label', 'Details: ' + t.text);
   }
   function cmp(a, b) {
@@ -719,7 +720,7 @@ textarea.field { min-height: 76px; }
           g.innerHTML = '<span class="gap-line"></span><span class="gap-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span></span></span>';
           state.gapEls.set(t.id, g);
         }
-        g.querySelector('.gap-label > span').textContent = fmtSpan(t.due - prev.due) + ' dazwischen';
+        g.querySelector('.gap-label > span').textContent = fmtSpan(t.due - prev.due) + ' in between';
         usedGaps.add(t.id);
         nodes.push(g);
       }
@@ -734,8 +735,8 @@ textarea.field { min-height: 76px; }
 
     $('#count').textContent = openN || '';
     $('#doneBar').hidden = doneN === 0;
-    $('#doneInfo').textContent = doneN + ' Erledigt';
-    $('#toggleDone').textContent = state.showDone ? 'Ausblenden' : 'Einblenden';
+    $('#doneInfo').textContent = doneN + ' Completed';
+    $('#toggleDone').textContent = state.showDone ? 'Hide' : 'Show';
     $('#draftList').hidden = !state.drafting;
 
     const empty = $('#empty');
@@ -745,8 +746,8 @@ textarea.field { min-height: 76px; }
       empty.textContent = '';
       const allDone = openN === 0 && doneN > 0;
       if (!loading && hasArt && !allDone) { const a = new Image(); a.className = 'empty-ava'; a.alt = ''; a.src = ART[house]; empty.append(a); }
-      empty.append(loading ? 'Lädt …' : (allDone ? 'Alles erledigt' : 'Keine ToDos'));
-      if (!loading) { const s = document.createElement('small'); s.textContent = allDone ? 'Missetat begangen ✨ Gönn dir was Schönes 💕' : 'Tippe unten auf „Neues ToDo“. Uhrzeit einfach mit reinschreiben, z. B. „15:00 Training“.'; empty.append(s); }
+      empty.append(loading ? 'Loading …' : (allDone ? 'All done' : 'No to-dos'));
+      if (!loading) { const s = document.createElement('small'); s.textContent = allDone ? 'Mischief managed ✨ Treat yourself to something nice 💕' : 'Tap “New To-Do” below. Just type the time in, e.g. “15:00 Training”.'; empty.append(s); }
       if (!loading && hasArt && allDone) { const f = document.createElement('div'); f.className = 'done-art crest'; const i = new Image(); i.alt = 'Wappen von ' + HOUSES[house].name; i.src = ART[house]; f.append(i); empty.append(f); }
     }
   }
@@ -781,16 +782,16 @@ textarea.field { min-height: 76px; }
   let writeErrShown = false;
   function onWriteError(e) {
     const code = e && e.code;
-    if (code === 'quota_exceeded') { toast('Speicher voll. Lösch ein paar erledigte Erinnerungen.'); return; }
+    if (code === 'quota_exceeded') { toast('Storage is full. Delete a few completed to-dos.'); return; }
     if (['invalid_argument', 'not_granted', 'revoked', 'capability_disabled', 'capability_removed', 'transform_error'].includes(code)) {
       if (state.mode === 'cloud') {
         if (state.unsub) { try { state.unsub(); } catch {} state.unsub = null; }
         state.mode = 'local'; saveLocal(); render();
-        toast('Speichern im Konto klappt nicht. Ab jetzt nur auf diesem Gerät.');
+        toast("Can't save to your account. Saving on this device from now on.");
       }
       return;
     }
-    if (!writeErrShown) { writeErrShown = true; setTimeout(() => writeErrShown = false, 8000); toast('Speichern hat nicht geklappt. Prüf deine Verbindung.'); }
+    if (!writeErrShown) { writeErrShown = true; setTimeout(() => writeErrShown = false, 8000); toast("Couldn't save. Check your connection."); }
   }
   function goLocal() {
     const saved = lsGet(LS_TASKS, []);
@@ -818,7 +819,7 @@ textarea.field { min-height: 76px; }
       clearTimeout(state.loadTimer);
       state.ready = true;
       render();
-      toast('Verbindung abgebrochen. Lade die Seite neu.');
+      toast('Connection lost. Reload the page.');
     });
   }
   async function init() {
@@ -862,7 +863,7 @@ textarea.field { min-height: 76px; }
   function removeTask(id) {
     const t = state.tasks.get(id); if (!t) return;
     state.tasks.delete(id); render(); persist(id);
-    toast('ToDo gelöscht', () => upsert(t));
+    toast('To-do deleted', () => upsert(t));
   }
   function toggleDone(id) {
     const t = state.tasks.get(id); if (!t) return;
@@ -989,15 +990,15 @@ textarea.field { min-height: 76px; }
     const f = readForm();
     $('#dDateSub').textContent = f.due ? dayLabel(f.due) : '';
     $('#dTimeSub').textContent = f.due && !f.allDay ? hm(new Date(f.due)) : '';
-    $('#dAlarmSub').textContent = D.alarm.checked && f.due ? (f.allDay ? 'um 09:00' : 'um ' + hm(new Date(f.due))) : '';
+    $('#dAlarmSub').textContent = D.alarm.checked && f.due ? (f.allDay ? 'at 09:00' : 'at ' + hm(new Date(f.due))) : '';
     $('#dCalGroup').hidden = !state.standalone || !f.due;
     $('#dNote').textContent = D.alarm.checked
       ? (state.standalone
-          ? 'Der Wecker klingelt, solange die App offen ist. Damit dein Handy auch bei geschlossener App klingelt, tipp auf „Zum Kalender hinzufügen“.'
-          : 'Der Wecker klingelt, solange diese Seite offen ist.')
+          ? 'The alarm rings while the app is open. To get an alert even when the app is closed, tap “Add to Calendar”.'
+          : 'The alarm rings while this page is open.')
       : '';
     const h = new Date().getHours() * 60 + new Date().getMinutes();
-    $('#chipEve').textContent = h < 17 * 60 + 45 ? 'Heute 18:00' : 'Morgen 18:00';
+    $('#chipEve').textContent = h < 17 * 60 + 45 ? 'Today 18:00' : 'Tomorrow 18:00';
   }
   function openDetail(id) {
     const t = state.tasks.get(id); if (!t) return;
@@ -1076,8 +1077,8 @@ textarea.field { min-height: 76px; }
   const icsDay = (d) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
   $('#dCal').addEventListener('click', () => {
     const { due, allDay } = readForm();
-    if (!due) { toast('Wähl zuerst ein Datum.'); return; }
-    const title = D.title.value.trim() || 'Erinnerung', msg = D.msg.value.trim() || title;
+    if (!due) { toast('Pick a date first.'); return; }
+    const title = D.title.value.trim() || 'Reminder', msg = D.msg.value.trim() || title;
     const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ToDo Liste Hogwarts//DE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
       'UID:' + (state.editId || newId()) + '-' + due + '@spukliste', 'DTSTAMP:' + icsUtc(Date.now())];
     if (allDay) { const d = new Date(due); L.push('DTSTART;VALUE=DATE:' + icsDay(d), 'DTEND;VALUE=DATE:' + icsDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))); }
@@ -1091,10 +1092,10 @@ textarea.field { min-height: 76px; }
       if (ios) { location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); return; }
       const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
       const a = document.createElement('a');
-      a.href = url; a.download = (title.replace(/[^\wäöüÄÖÜß -]/g, '').trim().slice(0, 40) || 'erinnerung') + '.ics';
+      a.href = url; a.download = (title.replace(/[^\wäöüÄÖÜß -]/g, '').trim().slice(0, 40) || 'reminder') + '.ics';
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-    } catch { toast('Kalender-Export hat nicht geklappt.'); }
+    } catch { toast("Couldn't export to the calendar."); }
   });
 
   /* ---------- Alarm ---------- */
@@ -1163,7 +1164,7 @@ textarea.field { min-height: 76px; }
     $('#aTitle').textContent = t.text;
     $('#aMsg').textContent = t.msg; $('#aMsg').hidden = !t.msg;
     const late = Date.now() - t.due > 5 * 60000;
-    $('#aTime').textContent = (late ? 'Fällig seit ' : '') + fmtDue(t.due, t.allDay);
+    $('#aTime').textContent = (late ? 'Due since ' : '') + fmtDue(t.due, t.allDay);
     $('#alarm').hidden = false;
     $('#aDone').focus();
     ring();
@@ -1196,7 +1197,7 @@ textarea.field { min-height: 76px; }
   });
   $('#aSnooze').addEventListener('click', () => {
     const t = state.tasks.get(state.alarmCurrent);
-    if (t) { upsert({ ...t, due: Date.now() + 10 * 60000, allDay: false, alarm: true, fired: false }); toast('Ich erinnere dich in 10 Minuten.'); }
+    if (t) { upsert({ ...t, due: Date.now() + 10 * 60000, allDay: false, alarm: true, fired: false }); toast("I'll remind you in 10 minutes."); }
     showNextAlarm();
   });
   $('#aOk').addEventListener('click', showNextAlarm);
@@ -1223,7 +1224,7 @@ textarea.field { min-height: 76px; }
     if (!done.length) return;
     for (const t of done) { state.tasks.delete(t.id); state.lingering.delete(t.id); persist(t.id); }
     render();
-    toast(done.length === 1 ? '1 ToDo gelöscht' : done.length + ' ToDos gelöscht', () => {
+    toast(done.length === 1 ? '1 to-do deleted' : done.length + ' to-dos deleted', () => {
       for (const t of done) { state.tasks.set(t.id, t); persist(t.id); }
       render();
     });

@@ -1,6 +1,6 @@
 # Spukliste 👻
 
-Eine einfache To-do-App in Lila und Schwarz. Jede offene Aufgabe ist ein kleiner Geist (Vorstufe). Tippst du auf ihn, entwickelt er sich mit Blitz-Animation zur Endstufe und die Aufgabe ist erledigt.
+Eine schlichte To-do-App in Schwarz und Lila. Jede offene Aufgabe hat einen kleinen Geist (Vorstufe). Tippst du auf ihn, entwickelt er sich und die Aufgabe ist erledigt.
 
 ## Funktionen
 - Aufgaben hinzufügen (Enter oder +), bearbeiten (auf den Text tippen), löschen

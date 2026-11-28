@@ -92,6 +92,26 @@ h1 {
 @keyframes sparkOut { to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
 .done-art.crest { aspect-ratio: 1; max-width: 200px; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 60%, transparent), 0 0 60px color-mix(in srgb, var(--accent) 35%, transparent); }
 .bell.art img { object-fit: contain; }
+.ghost-pop.crest {
+  width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 75%, transparent), 0 0 34px 8px color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: crestRise 1.7s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes crestRise {
+  0% { transform: translate(30px, 0) scale(.2); opacity: 0; }
+  18% { transform: translate(30px, -26px) scale(1.08); opacity: 1; }
+  30% { transform: translate(30px, -30px) scale(1); }
+  70% { transform: translate(30px, -40px) scale(1); opacity: 1; }
+  100% { transform: translate(30px, -80px) scale(.85); opacity: 0; }
+}
+.toast.sweet.house {
+  background: color-mix(in srgb, var(--accent) 24%, var(--group));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-2) 55%, transparent), 0 10px 30px color-mix(in srgb, var(--accent) 30%, rgba(0,0,0,.5));
+}
+.toast.sweet.house::before {
+  width: 30px; height: 30px; background: var(--crest) center / cover no-repeat;
+  box-shadow: 0 0 0 2px var(--accent-2);
+}
 .alarm.hp { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 28%, transparent), rgba(0,0,0,.88) 65%); }
 .count { font-family: var(--display); color: var(--accent-2); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .done-bar {
@@ -506,6 +526,7 @@ textarea.field { min-height: 76px; }
   function applyHouse() {
     const H = HOUSES[house], r = document.documentElement.style;
     r.setProperty('--accent', H.accent); r.setProperty('--accent-2', H.metal); r.setProperty('--accent-ink', H.ink);
+    if (hasArt) r.setProperty('--crest', 'url("' + ART[house] + '")');
     $('#crestBtn').innerHTML = crestHTML(house);
     $('#crestBtn').setAttribute('aria-label', 'Haus wählen, aktuell ' + H.name);
     const g1 = $('#aGhost .g1'); g1.innerHTML = hasArt ? artImg(ART[house]) : ICON_BELL;
@@ -872,13 +893,13 @@ textarea.field { min-height: 76px; }
     if (!anchor) return;
     const r = anchor.getBoundingClientRect();
     const g = document.createElement('div');
-    g.className = 'ghost-pop art';
+    g.className = 'ghost-pop art' + (hasArt ? ' crest' : '');
     g.setAttribute('aria-hidden', 'true');
     g.style.left = (r.left + r.width / 2) + 'px';
     g.style.top = (r.top + r.height / 2) + 'px';
     g.innerHTML = '<span style="color:var(--accent-2)">' + crestHTML(house) + '</span>';
     document.body.append(g);
-    sparkle(anchor, 12);
+    sparkle(anchor, 18);
     setTimeout(() => g.remove(), 1500);
   }
   function startEdit(li, id) {
@@ -1185,6 +1206,7 @@ textarea.field { min-height: 76px; }
   function hideToast() { const el = $('#toast'); el.classList.remove('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 220); }
   function toast(msg, undo, kind) {
     $('#toast').classList.toggle('sweet', kind === 'sweet');
+    $('#toast').classList.toggle('house', kind === 'sweet' && hasArt);
     const el = $('#toast'), b = $('#toastUndo');
     $('#toastMsg').textContent = msg;
     b.hidden = !undo;

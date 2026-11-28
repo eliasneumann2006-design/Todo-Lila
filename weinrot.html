@@ -425,7 +425,7 @@ textarea.field { min-height: 76px; }
 (() => {
   const $ = (s) => document.querySelector(s);
   const LS_TASKS = 'todo-weinrot.tasks.v1', LS_UI = 'todo-weinrot.ui.v2';
-  const SWEET = ['Gut gemacht! 💚', 'Wieder eins geschafft ✨', 'Stolz auf dich 🥰', 'Du bist so fleißig 💕', 'Eins weniger, weiter so 🌸', 'Läuft bei dir 💫', 'Abgehakt, du Queen 👑', 'Super gemacht ❤️', 'Yes! Erledigt 🎉', 'Du schaffst das alles 💪'];
+  const SWEET = ['Gut gemacht! 💚', 'Wieder eins geschafft ✨', 'Stolz auf dich 🥰', 'Du bist so fleißig 💕', 'Eins weniger, weiter so 🌸', 'Läuft bei dir 💫', 'Super gemacht ❤️', 'Yes! Erledigt 🎉', 'Du schaffst das alles 💪'];
   let lastSweet = -1;
   function sweetMsg() { let i; do { i = Math.floor(Math.random() * SWEET.length); } while (i === lastSweet && SWEET.length > 1); lastSweet = i; return SWEET[i]; }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

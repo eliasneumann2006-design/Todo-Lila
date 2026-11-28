@@ -734,7 +734,7 @@ textarea.field { min-height: 76px; }
   function upsert(t) { state.tasks.set(t.id, t); render(); persist(t.id); }
   function addTask(raw) {
     const p = parseTime(raw);
-    upsert({ id: newId(), text: p ? p.text : raw, notes: '', due: p ? p.due : null, allDay: false, alarm: !!p, msg: '', fired: false, done: false, createdAt: Date.now(), doneAt: null });
+    upsert({ id: newId(), text: p ? p.text : raw, notes: '', due: p ? p.due : null, allDay: false, alarm: !!p, msg: '', fired: !!p && p.due <= Date.now(), done: false, createdAt: Date.now(), doneAt: null });
     if (p) { unlockAudio(); askNotify(); }
   }
   /* Older entries like "12:00 Zocken" get their time moved into the pill once. */
@@ -802,7 +802,7 @@ textarea.field { min-height: 76px; }
         const v = inp.value.trim();
         if (!v) { removeTask(id); return; }
         const p = parseTime(v);
-        if (p) { upsert({ ...cur, text: p.text, due: p.due, allDay: false, alarm: true, fired: false }); return; }
+        if (p) { upsert({ ...cur, text: p.text, due: p.due, allDay: false, alarm: true, fired: p.due <= Date.now() }); return; }
         if (v !== cur.text) { upsert({ ...cur, text: v }); return; }
       }
       render();

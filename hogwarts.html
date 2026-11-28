@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="ToDo Liste">
 <meta name="description" content="Hogwarts to-do list: pick your house, colours and crest follow.">
 <link rel="manifest" href="manifest-weinrot.webmanifest">
-<link rel="icon" type="image/png" href="icon-weinrot-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-weinrot.png">
+<link rel="icon" type="image/png" href="icon-hogwarts-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-hogwarts.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>ToDo Liste Hogwarts</title>
 </head>
@@ -71,6 +71,7 @@ h1 {
 .crest-btn:active { transform: scale(.92); }
 .crest-btn img, .crest-btn svg, .house-opt img, .house-opt svg { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
 .crest-btn svg { padding: 9px; color: var(--accent-2); }
+.hat-hero { display: block; width: 120px; height: 120px; margin: -6px auto -4px; object-fit: contain; animation: bob 3s ease-in-out infinite; }
 .house-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .house-opt {
   display: grid; justify-items: center; gap: 8px; padding: 14px 8px; border-radius: 16px; border: 0; cursor: pointer;
@@ -475,6 +476,7 @@ textarea.field { min-height: 76px; }
       <h2 id="hHead">Your House</h2>
       <button type="button" class="right" id="hDone">Done</button>
     </div>
+    <img class="hat-hero" id="hatHero" src="" alt="The Sorting Hat" hidden>
     <div class="house-grid" id="houseGrid"></div>
   </div>
 </div>
@@ -565,7 +567,7 @@ textarea.field { min-height: 76px; }
   }
   function loadArt() {
     const probe = new Image();
-    probe.onload = () => { hasArt = true; Object.values(ART).forEach(u => { const i = new Image(); i.src = u; }); applyHouse(); render(); };
+    probe.onload = () => { hasArt = true; const hh = $('#hatHero'); hh.src = 'img-hp/hat.webp'; hh.onload = () => { hh.hidden = false; }; Object.values(ART).forEach(u => { const i = new Image(); i.src = u; }); applyHouse(); render(); };
     probe.src = ART[house];
   }
   function sparkle(anchor, n = 16) {

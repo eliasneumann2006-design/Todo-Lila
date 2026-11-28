@@ -215,26 +215,37 @@ textarea.field { min-height: 76px; }
   width: min(380px, 100%); background: var(--sheet); border-radius: 22px; padding: 28px 20px 18px;
   display: grid; gap: 6px; text-align: center; animation: pop .35s cubic-bezier(.2,1.3,.4,1);
 }
-.bell {
-  width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
-  display: grid; place-items: center; animation: ringPulse 1.4s ease-out infinite;
+.alarm.art {
+  background: linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,.8)), url("img/room.jpg") center / cover no-repeat, var(--bg);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-.bell { position: relative; --ghost-detail: var(--accent); }
-.bell > span { position: absolute; inset: 14px; display: block; }
+.alarm.art .alarm-card { background: color-mix(in srgb, var(--sheet) 88%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.bell {
+  position: relative; width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); --ghost-detail: var(--accent);
+  animation: ringPulse 1.4s ease-out infinite;
+}
+.bell.art { width: 104px; height: 104px; background: var(--group); }
+.bell > span { position: absolute; inset: 14px; display: block; opacity: 0; animation: bob 2.4s ease-in-out infinite; }
+.bell.art > span { inset: 0; }
+.bell.evolve > span { animation: none; }
 .bell svg { width: 100%; height: 100%; display: block; }
-.bell .g1 { animation: bob 2.4s ease-in-out infinite; }
-.bell .g2 { opacity: 0; }
-.bell.evolve .g1 { animation: flickA .9s steps(1, end) forwards; }
-.bell.evolve .g2 { animation: flickB .9s steps(1, end) forwards; }
-.bell.evolve { animation: evoFlash .9s ease-out forwards; }
+.bell img, .ghost-pop img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 50%; }
+.bell[data-s="1"] .g1, .bell[data-s="2"] .g2, .bell[data-s="3"] .g3 { opacity: 1; }
+.bell[data-w="1"] > span { filter: brightness(0) invert(1); }
+.bell.evolve { animation: evoFlash 1.3s ease-out forwards; }
 .ghost-pop {
   position: fixed; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none; z-index: 30;
   color: var(--accent); --ghost-detail: var(--bg); animation: ghostFloat 1.4s ease-out forwards;
 }
+.ghost-pop.art { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
 .ghost-pop > span { position: absolute; inset: 0; display: block; }
 .ghost-pop svg { width: 100%; height: 100%; display: block; }
 .ghost-pop .g1 { animation: flickA .75s steps(1, end) forwards; }
 .ghost-pop .g2 { opacity: 0; animation: flickB .75s steps(1, end) forwards; }
+.done-art { margin: 20px auto 0; max-width: 340px; border-radius: 18px; overflow: hidden; aspect-ratio: 3 / 4; }
+.done-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.empty-ava { display: block; width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%; object-fit: cover; animation: bob 2.6s ease-in-out infinite; }
 .alarm-kicker { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .alarm-title { margin: 0; font-size: 24px; font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
 .alarm-msg { margin: 0; font-size: 17px; color: var(--fg); opacity: .85; overflow-wrap: anywhere; }
@@ -368,7 +379,7 @@ textarea.field { min-height: 76px; }
 
 <div class="alarm" id="alarm" hidden role="alertdialog" aria-modal="true" aria-labelledby="aTitle">
   <div class="alarm-card">
-    <div class="bell" id="aGhost"><span class="g1"></span><span class="g2"></span></div>
+    <div class="bell" id="aGhost" data-s="1"><span class="g1"></span><span class="g2"></span><span class="g3"></span></div>
     <span class="alarm-kicker">Erinnerung</span>
     <h2 class="alarm-title" id="aTitle"></h2>
     <p class="alarm-msg" id="aMsg"></p>
@@ -392,6 +403,24 @@ textarea.field { min-height: 76px; }
   /* Ghosts: stage 1 is an outlined wisp, stage 2 the evolved spiky ghost. Both follow currentColor. */
   const SVG1 = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none"><circle cx="16" cy="16" r="11.5" stroke="currentColor" stroke-width="2"/><ellipse cx="12.6" cy="14.8" rx="1.6" ry="2.1" fill="currentColor"/><ellipse cx="19.4" cy="14.8" rx="1.6" ry="2.1" fill="currentColor"/></svg>';
   const SVG2 = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M6.2 19.5C5.6 13.8 8 9.6 10.6 8.4L9.4 3.4 13.3 7.2 16 2.6 18.7 7.2 22.6 3.4 21.4 8.4C24 9.6 26.4 13.8 25.8 19.5 25.4 25 21.4 28.6 16 28.6S6.6 25 6.2 19.5Z"/><path fill="var(--ghost-detail)" d="M9.6 14.2 14.3 15.8 13.6 17.6C11.6 17.8 10.2 16.6 9.6 14.2ZM22.4 14.2 17.7 15.8 18.4 17.6C20.4 17.8 21.8 16.6 22.4 14.2ZM10.6 20.4Q16 22 21.4 20.4 16 26.2 10.6 20.4Z"/></svg>';
+  const ART = { gastly: 'img/gastly.webp', haunter: 'img/haunter.webp', gengar: 'img/gengar.webp', room: 'img/room.jpg' };
+  let hasArt = false;
+  const artImg = (src) => '<img src="' + src + '" alt="" draggable="false">';
+  function loadArt() {
+    const probe = new Image();
+    probe.onload = () => {
+      hasArt = true;
+      [ART.haunter, ART.gengar, ART.room].forEach(u => { const i = new Image(); i.src = u; });
+      const b = $('#aGhost');
+      b.classList.add('art');
+      b.querySelector('.g1').innerHTML = artImg(ART.gastly);
+      b.querySelector('.g2').innerHTML = artImg(ART.haunter);
+      b.querySelector('.g3').innerHTML = artImg(ART.gengar);
+      $('#alarm').classList.add('art');
+      render();
+    };
+    probe.src = ART.gastly;
+  }
   const ICON_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16V11a6 6 0 0 0-12 0v5l-1.5 2h15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 
   const ui = lsGet(LS_UI, {}) || {};
@@ -520,8 +549,11 @@ textarea.field { min-height: 76px; }
     empty.hidden = visible.length > 0 || state.drafting;
     if (!empty.hidden) {
       empty.textContent = '';
-      empty.append(loading ? 'Lädt …' : (openN === 0 && doneN > 0 ? 'Alles erledigt' : 'Keine Erinnerungen'));
-      if (!loading) { const s = document.createElement('small'); s.textContent = 'Tippe unten auf „Neue Erinnerung“.'; empty.append(s); }
+      const allDone = openN === 0 && doneN > 0;
+      if (!loading && hasArt && !allDone) { const a = new Image(); a.className = 'empty-ava'; a.alt = ''; a.src = ART.gastly; empty.append(a); }
+      empty.append(loading ? 'Lädt …' : (allDone ? 'Alles erledigt' : 'Keine Erinnerungen'));
+      if (!loading) { const s = document.createElement('small'); s.textContent = allDone ? 'Zeit zum Zocken.' : 'Tippe unten auf „Neue Erinnerung“.'; empty.append(s); }
+      if (!loading && hasArt && allDone) { const f = document.createElement('div'); f.className = 'done-art'; const i = new Image(); i.alt = 'Gengar beim Zocken'; i.src = ART.room; f.append(i); empty.append(f); }
     }
   }
 
@@ -653,7 +685,8 @@ textarea.field { min-height: 76px; }
     g.setAttribute('aria-hidden', 'true');
     g.style.left = (r.left + r.width / 2) + 'px';
     g.style.top = (r.top + r.height / 2) + 'px';
-    g.innerHTML = '<span class="g1">' + SVG1 + '</span><span class="g2">' + SVG2 + '</span>';
+    if (hasArt) { g.classList.add('art'); g.innerHTML = '<span class="g1">' + artImg(ART.gastly) + '</span><span class="g2">' + artImg(ART.gengar) + '</span>'; }
+    else g.innerHTML = '<span class="g1">' + SVG1 + '</span><span class="g2">' + SVG2 + '</span>';
     document.body.append(g);
     setTimeout(() => g.remove(), 1500);
   }
@@ -906,7 +939,7 @@ textarea.field { min-height: 76px; }
     const t = state.tasks.get(id);
     if (!t || t.done) { showNextAlarm(); return; }
     state.alarmCurrent = id;
-    $('#aGhost').classList.remove('evolve');
+    const ag = $('#aGhost'); ag.classList.remove('evolve'); ag.dataset.s = '1'; ag.dataset.w = '0';
     $('#aTitle').textContent = t.text;
     $('#aMsg').textContent = t.msg; $('#aMsg').hidden = !t.msg;
     const late = Date.now() - t.due > 5 * 60000;
@@ -926,7 +959,12 @@ textarea.field { min-height: 76px; }
     stopRing();
     if (reduced) { if (t && !t.done) toggleDone(t.id); showNextAlarm(); return; }
     evolving = true;
-    $('#aGhost').classList.add('evolve');
+    const ag = $('#aGhost');
+    ag.classList.add('evolve');
+    const frames = hasArt
+      ? ['1w', '2w', '1w', '2w', '1w', '2w', '2', '2w', '3w', '2w', '3w', '2w', '3w', '3']
+      : ['1w', '3w', '1w', '3w', '1w', '3w', '3w', '3'];
+    frames.forEach((f, i) => setTimeout(() => { ag.dataset.s = f[0]; ag.dataset.w = f[1] === 'w' ? '1' : '0'; }, i * 95));
     try { navigator.vibrate && navigator.vibrate([20, 60, 20, 60, 40]); } catch {}
     setTimeout(() => {
       evolving = false;
@@ -935,7 +973,7 @@ textarea.field { min-height: 76px; }
         render(); persist(t.id);
       }
       showNextAlarm();
-    }, 1000);
+    }, frames.length * 95 + 700);
   });
   $('#aSnooze').addEventListener('click', () => {
     const t = state.tasks.get(state.alarmCurrent);
@@ -981,7 +1019,9 @@ textarea.field { min-height: 76px; }
   setInterval(render, 60000);
 
   $('#aGhost .g1').innerHTML = SVG1;
-  $('#aGhost .g2').innerHTML = SVG2;
+  $('#aGhost .g2').innerHTML = SVG1;
+  $('#aGhost .g3').innerHTML = SVG2;
+  loadArt();
   init();
 })();
 </script>

@@ -104,6 +104,8 @@ h1 {
   70% { transform: translate(30px, -40px) scale(1); opacity: 1; }
   100% { transform: translate(30px, -80px) scale(.85); opacity: 0; }
 }
+.toast.quote { white-space: normal; width: min(380px, calc(100vw - 32px)); align-items: center; padding: 12px 14px; }
+.toast.quote span { white-space: pre-line; font-style: italic; line-height: 1.35; }
 .toast.sweet.house {
   background: color-mix(in srgb, var(--accent) 24%, var(--group));
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-2) 55%, transparent), 0 10px 30px color-mix(in srgb, var(--accent) 30%, rgba(0,0,0,.5));
@@ -508,6 +510,25 @@ textarea.field { min-height: 76px; }
     () => "You're so hardworking 💕", () => 'One less, keep going 🌸', () => 'Great job ❤️', () => 'Yes! Done 🎉', () => "You've got this 💪",
   ];
   let lastSweet = -1;
+  /* Short quotes from the books and films, shown now and then instead of a saying. */
+  const QUOTES = [
+    ['It does not do to dwell on dreams and forget to live.', 'Albus Dumbledore'],
+    ['Happiness can be found, even in the darkest of times, if one only remembers to turn on the light.', 'Albus Dumbledore'],
+    ['It is our choices, Harry, that show what we truly are, far more than our abilities.', 'Albus Dumbledore'],
+    ['Help will always be given at Hogwarts to those who ask for it.', 'Albus Dumbledore'],
+    ['Words are, in my not-so-humble opinion, our most inexhaustible source of magic.', 'Albus Dumbledore'],
+    ['It takes a great deal of bravery to stand up to our enemies, but just as much to stand up to our friends.', 'Albus Dumbledore'],
+    ['Of course it is happening inside your head, Harry, but why on earth should that mean that it is not real?', 'Albus Dumbledore'],
+    ["We've all got both light and dark inside us. What matters is the part we choose to act on.", 'Sirius Black'],
+    ['I solemnly swear that I am up to no good.', 'The Marauder’s Map'],
+    ['After all this time? Always.', 'Severus Snape'],
+    ["You're a wizard, Harry.", 'Rubeus Hagrid'],
+    ['Fear of a name increases fear of the thing itself.', 'Hermione Granger'],
+    ["Just because you've got the emotional range of a teaspoon doesn't mean we all have.", 'Hermione Granger'],
+    ['Dobby is free!', 'Dobby'],
+  ];
+  let lastQuote = -1;
+  function quoteMsg() { let i; do { i = Math.floor(Math.random() * QUOTES.length); } while (i === lastQuote); lastQuote = i; return '“' + QUOTES[i][0] + '”\n— ' + QUOTES[i][1]; }
   function sweetMsg() { let i; do { i = Math.floor(Math.random() * SWEET.length); } while (i === lastSweet && SWEET.length > 1); lastSweet = i; return SWEET[i](); }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lsGet = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } };
@@ -882,7 +903,7 @@ textarea.field { min-height: 76px; }
       const rowEl = state.els.get(id);
       if (rowEl) { const c = rowEl.querySelector('.check'); c.classList.remove('pop'); void c.offsetWidth; if (!reduced) c.classList.add('pop'); }
       if (rowEl && !reduced) magicPop(rowEl.querySelector('.check'));
-      toast(sweetMsg(), null, 'sweet');
+      if (Math.random() < 0.3) toast(quoteMsg(), null, 'quote'); else toast(sweetMsg(), null, 'sweet');
       try { navigator.vibrate && navigator.vibrate(10); } catch {}
     } else {
       state.tasks.set(id, { ...t, done: false, doneAt: null });
@@ -1134,7 +1155,7 @@ textarea.field { min-height: 76px; }
       const body = t.msg || fmtDue(t.due, t.allDay);
       const show = () => { try { new Notification(t.text, { body, tag: t.id }); } catch {} };
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
-        navigator.serviceWorker.getRegistration().then(r => r ? r.showNotification(t.text, { body, tag: t.id, icon: 'icon-weinrot-192.png' }) : show()).catch(show);
+        navigator.serviceWorker.getRegistration().then(r => r ? r.showNotification(t.text, { body, tag: t.id, icon: 'icon-192.png' }) : show()).catch(show);
       } else show();
     } catch {}
   }
@@ -1206,15 +1227,17 @@ textarea.field { min-height: 76px; }
   let toastTimer = 0;
   function hideToast() { const el = $('#toast'); el.classList.remove('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 220); }
   function toast(msg, undo, kind) {
-    $('#toast').classList.toggle('sweet', kind === 'sweet');
-    $('#toast').classList.toggle('house', kind === 'sweet' && hasArt);
+    const sweetish = kind === 'sweet' || kind === 'quote';
+    $('#toast').classList.toggle('sweet', sweetish);
+    $('#toast').classList.toggle('house', sweetish && hasArt);
+    $('#toast').classList.toggle('quote', kind === 'quote');
     const el = $('#toast'), b = $('#toastUndo');
     $('#toastMsg').textContent = msg;
     b.hidden = !undo;
     b.onclick = () => { hideToast(); if (undo) undo(); };
     clearTimeout(toastTimer);
     el.hidden = false; void el.offsetWidth; el.classList.add('show');
-    toastTimer = setTimeout(hideToast, undo ? 4500 : 2800);
+    toastTimer = setTimeout(hideToast, undo ? 4500 : kind === 'quote' ? 7000 : 2800);
   }
 
   /* ---------- Wiring ---------- */

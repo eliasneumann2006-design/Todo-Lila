@@ -310,6 +310,49 @@ textarea.field { min-height: 76px; }
   55% { transform: translateY(-20px) scale(1.05); opacity: 1; }
   100% { transform: translateY(-56px) scale(.9); opacity: 0; }
 }
+/* Motivation */
+.moti {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin: 4px 0 10px; padding: 12px 14px; border: 0; border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg)); color: var(--fg); text-align: left; font: inherit; cursor: pointer;
+}
+.moti:active { background: color-mix(in srgb, var(--accent) 17%, var(--bg)); }
+.ring { position: relative; flex: none; width: 64px; height: 64px; }
+.ring svg.prog { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { fill: none; stroke: var(--group); stroke-width: 5; }
+.ring .bar { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1); }
+.ring.full .bar { stroke: #30d158; }
+.ava { position: absolute; inset: 8px; border-radius: 50%; overflow: hidden; background: var(--sheet); color: var(--accent); --ghost-detail: var(--bg); display: grid; place-items: center; }
+.ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ava svg { width: 70%; height: 70%; }
+.ava.evolve { animation: avaEvolve 1.2s steps(1, end); }
+@keyframes avaEvolve { 0%, 20%, 40%, 60% { filter: brightness(0) invert(1); } 10%, 30%, 50% { filter: none; } 100% { filter: none; } }
+.moti-main { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.moti-top { display: flex; align-items: baseline; gap: 8px; }
+.lvl { font-size: 17px; font-weight: 700; }
+.lvl small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.streak { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: #ff9f0a; }
+.streak.off { color: var(--muted); }
+.streak svg { width: 15px; height: 15px; }
+.xpbar { height: 6px; border-radius: 6px; background: var(--group); overflow: hidden; }
+.xpbar div { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #5b2bb3), var(--accent)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.moti-msg { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moti-msg b { color: var(--fg); font-weight: 600; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat { padding: 12px; border-radius: 12px; background: var(--group); text-align: center; }
+.stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+.goal-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-radius: 12px; background: var(--group); }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.stepper button { width: 38px; height: 34px; border: 0; border-radius: 9px; background: var(--sheet); color: var(--fg); font: 600 20px var(--font); cursor: pointer; }
+.stepper output { min-width: 34px; text-align: center; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 124px; padding: 12px 14px 8px; border-radius: 12px; background: var(--group); }
+.wday { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: 4px; height: 100%; }
+.wbar { align-self: end; width: 100%; max-width: 26px; min-height: 4px; border-radius: 6px; background: var(--faint); }
+.wbar.hit { background: var(--accent); }
+.wbar.today { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.wday b { font-size: 12px; font-variant-numeric: tabular-nums; }
+.wday span { font-size: 11px; color: var(--muted); }
+
 /* Tabs */
 .tabs { margin-left: auto; display: inline-flex; padding: 2px; border-radius: 10px; background: var(--group); }
 .tab {
@@ -456,6 +499,17 @@ textarea.field { min-height: 76px; }
     <h1>ToDo Liste</h1>
     <span class="count" id="count" aria-label="Offene ToDos"></span>
   </header>
+  <button class="moti" id="moti" type="button" aria-label="Motivation und Tagesziel">
+    <div class="ring" id="motiRing">
+      <svg class="prog" viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="28.5"/><circle class="bar" id="motiBar" cx="32" cy="32" r="28.5"/></svg>
+      <div class="ava" id="motiAva"></div>
+    </div>
+    <div class="moti-main">
+      <div class="moti-top"><span class="lvl" id="motiLvl"></span><span class="streak" id="motiStreak"></span></div>
+      <div class="xpbar" aria-hidden="true"><div id="motiXp"></div></div>
+      <div class="moti-msg" id="motiMsg"></div>
+    </div>
+  </button>
   <div class="done-bar" id="doneBar" hidden>
     <span id="doneInfo"></span><span aria-hidden="true">·</span>
     <button type="button" id="clearDone">Löschen</button>
@@ -510,6 +564,29 @@ textarea.field { min-height: 76px; }
     <button type="button" class="tool" data-tool="b" aria-label="Aufzählung" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="7" r="1.3" fill="currentColor"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="5" cy="17" r="1.3" fill="currentColor"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button>
     <button type="button" class="tool" data-tool="c" aria-label="Checkliste" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="7" height="7" rx="2"/><path d="m5.5 8 1.5 1.5L9.5 6.5M14 8h7M3.5 17h7M14 17h7"/></svg></button>
     <button type="button" class="tool make-todo" data-tool="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>Als ToDo</button>
+  </div>
+</div>
+<div class="sheet" id="motiSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mHead">
+    <div class="nav">
+      <span></span>
+      <h2 id="mHead">Fortschritt</h2>
+      <button type="button" class="right" id="mDone">Fertig</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><b id="sLvl"></b><span>Level</span></div>
+      <div class="stat"><b id="sStreak"></b><span>Serie</span></div>
+      <div class="stat"><b id="sBest"></b><span>Beste Serie</span></div>
+      <div class="stat"><b id="sXp"></b><span>XP gesamt</span></div>
+      <div class="stat"><b id="sTotal"></b><span>Erledigt</span></div>
+      <div class="stat"><b id="sNext"></b><span>bis Level-up</span></div>
+    </div>
+    <div class="goal-row">
+      <span>Tagesziel</span>
+      <div class="stepper"><button type="button" id="goalMinus" aria-label="Tagesziel verringern">−</button><output id="goalVal" aria-live="polite"></output><button type="button" id="goalPlus" aria-label="Tagesziel erhöhen">+</button></div>
+    </div>
+    <div class="week" id="weekBars" aria-label="Erledigte ToDos der letzten 7 Tage"></div>
+    <p class="foot" id="stageNote"></p>
   </div>
 </div>
 <div class="sheet" id="folderSheet" hidden>
@@ -863,10 +940,11 @@ textarea.field { min-height: 76px; }
       if (!loading && hasArt && allDone) { const f = document.createElement('div'); f.className = 'done-art'; const i = new Image(); i.alt = 'Gengar beim Zocken'; i.src = ART.room; f.append(i); empty.append(f); }
     }
     refreshEditorTodos();
+    renderMoti();
   }
 
   /* ---------- Persistence ---------- */
-  function saveLocal() { lsSet(LS_TASKS, [...state.tasks.values()]); lsSet(LS_NOTES, [...state.notes.values()]); }
+  function saveLocal() { lsSet(LS_TASKS, [...state.tasks.values()]); lsSet(LS_NOTES, [...state.notes.values()]); if (state.stats) lsSet(LS_STATS, state.stats); }
   function queueWrite(key, fn) {
     state.pending.set(key, (state.pending.get(key) || 0) + 1);
     const prev = state.chains.get(key) || Promise.resolve();
@@ -916,13 +994,17 @@ textarea.field { min-height: 76px; }
     for (const d of Array.isArray(savedNotes) ? savedNotes : []) { const n = sanitizeNote(d && d.id, d); if (n) nm.set(n.id, n); }
     for (const n of state.notes.values()) nm.set(n.id, n);
     state.notes = nm;
+    state.stats = sanitizeStats(lsGet(LS_STATS, null));
     state.tasks = m; state.mode = 'local'; state.ready = true; state.loadingIds.clear();
+    if (!state.stats) state.stats = statsFromHistory();
     saveLocal(); render(); renderNotes(); migrateTimes(); checkAlarms();
   }
   function subscribe() {
     state.unsub = state.col.onSnapshot((snap) => {
       const next = new Map(), nextNotes = new Map();
+      let remoteStats = null;
       for (const d of snap.docs) {
+        if (d.id === 'stats.me') { remoteStats = sanitizeStats(d.data()); continue; }
         if (validNoteId(d.id)) { const n = sanitizeNote(d.id, d.data()); if (n) nextNotes.set(n.id, n); continue; }
         const t = sanitize(d.id, d.data()); if (t) next.set(t.id, t);
       }
@@ -934,6 +1016,10 @@ textarea.field { min-height: 76px; }
       if (state.edit && state.edit.dirty) nextNotes.set(state.edit.id, clone(state.edit.note));
       state.tasks = next;
       state.notes = nextNotes;
+      if (!state.pending.has('stats.me')) {
+        if (remoteStats) state.stats = remoteStats;
+        else if (!snap.metadata.fromCache && !state.stats) { state.stats = statsFromHistory(); persistStats(); }
+      }
       adoptRemoteNote();
       renderNotes();
       if (!snap.metadata.fromCache) { clearTimeout(state.loadTimer); state.synced = true; }
@@ -1008,6 +1094,7 @@ textarea.field { min-height: 76px; }
       const rowEl = state.els.get(id);
       if (rowEl && !reduced && rowEl.offsetParent) ghostPop(rowEl.querySelector('.check'));
       try { navigator.vibrate && navigator.vibrate(10); } catch {}
+      award(t);
     } else {
       state.tasks.set(id, { ...t, done: false, doneAt: null });
       state.lingering.delete(id);
@@ -1316,8 +1403,9 @@ textarea.field { min-height: 76px; }
     setTimeout(() => {
       evolving = false;
       if (t && !state.tasks.get(t.id)?.done) {
-        state.tasks.set(t.id, { ...state.tasks.get(t.id), done: true, doneAt: Date.now() });
-        render(); persist(t.id);
+        const cur = state.tasks.get(t.id);
+        state.tasks.set(t.id, { ...cur, done: true, doneAt: Date.now() });
+        render(); persist(t.id); award(cur);
       }
       showNextAlarm();
     }, frames.length * 95 + 700);
@@ -1367,6 +1455,145 @@ textarea.field { min-height: 76px; }
   setInterval(checkAlarms, 5000);
   setInterval(render, 60000);
 
+
+
+  /* ---------- Motivation: XP, level, streak, daily goal ---------- */
+  const LS_STATS = 'spukliste.stats.v1';
+  const STAGES = [
+    { from: 1, name: 'Nebulak', art: 'gastly', svg: () => SVG1 },
+    { from: 5, name: 'Alpollo', art: 'haunter', svg: () => SVG1 },
+    { from: 10, name: 'Gengar', art: 'gengar', svg: () => SVG2 },
+  ];
+  const XP_PER_LEVEL = 100;
+  const dayKey = (ts) => dateStr(new Date(ts));
+  function sanitizeStats(d) {
+    if (!d || typeof d !== 'object') return null;
+    const days = {};
+    if (d.days && typeof d.days === 'object') for (const [k, v] of Object.entries(d.days)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number(v) > 0) days[k] = Math.min(999, Math.floor(Number(v)));
+    return {
+      xp: Math.max(0, Math.floor(Number(d.xp) || 0)), days,
+      best: Math.max(0, Math.floor(Number(d.best) || 0)),
+      goal: Math.min(20, Math.max(1, Math.floor(Number(d.goal) || 3))),
+      awarded: Array.isArray(d.awarded) ? d.awarded.filter(validId).slice(-300) : [],
+      lastDone: Number(d.lastDone) || 0, combo: Math.max(0, Math.floor(Number(d.combo) || 0)),
+    };
+  }
+  /* First start: count what is already ticked off, so nobody starts at zero. */
+  function statsFromHistory() {
+    const st = { xp: 0, days: {}, best: 0, goal: 3, awarded: [], lastDone: 0, combo: 0 };
+    for (const t of state.tasks.values()) {
+      if (!t.done) continue;
+      st.xp += 10; st.awarded.push(t.id);
+      if (t.doneAt) { const k = dayKey(t.doneAt); st.days[k] = (st.days[k] || 0) + 1; }
+    }
+    st.awarded = st.awarded.slice(-300);
+    st.best = streakOf(st);
+    return st;
+  }
+  function pruneDays(st) {
+    const keys = Object.keys(st.days).sort();
+    while (keys.length > 120) delete st.days[keys.shift()];
+  }
+  function streakOf(st) {
+    const d = new Date(); d.setHours(12, 0, 0, 0);
+    if (!st.days[dateStr(d)]) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (st.days[dateStr(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  const levelOf = (xp) => Math.floor(xp / XP_PER_LEVEL) + 1;
+  const stageOf = (lvl) => STAGES.filter(s => lvl >= s.from).pop();
+  function persistStats() {
+    if (!state.stats) return;
+    if (state.mode === 'local') { saveLocal(); return; }
+    if (state.mode !== 'cloud') return;
+    queueWrite('stats.me', async () => { if (state.mode === 'cloud' && state.stats) await state.col.doc('stats.me').set({ ...state.stats }); });
+  }
+  const GG = ['GG!', 'Stark!', 'Läuft bei dir.', 'Eins weniger.', 'Gengar ist stolz auf dich 👻', 'Sauber!', 'Weiter so!', 'Easy.'];
+  let lastGG = -1;
+  function award(t) {
+    if (!state.stats || !t) { renderMoti(); return; }
+    const st = state.stats, now = Date.now();
+    if (st.awarded.includes(t.id)) { toast(GG[0]); renderMoti(); return; }
+    const before = levelOf(st.xp), beforeStage = stageOf(before);
+    const onTime = t.due && !t.allDay && now <= t.due;
+    const gain = 10 + (onTime ? 5 : 0);
+    st.xp += gain;
+    st.awarded = st.awarded.concat(t.id).slice(-300);
+    const k = dayKey(now); st.days[k] = (st.days[k] || 0) + 1; pruneDays(st);
+    st.combo = now - st.lastDone < 10 * 60000 ? st.combo + 1 : 1;
+    st.lastDone = now;
+    const streak = streakOf(st); st.best = Math.max(st.best, streak);
+    const after = levelOf(st.xp), afterStage = stageOf(after);
+    persistStats();
+    renderMoti();
+    let msg;
+    if (afterStage !== beforeStage) {
+      msg = beforeStage.name + ' entwickelt sich zu ' + afterStage.name + '! ✨';
+      const ava = $('#motiAva'); ava.classList.remove('evolve'); void ava.offsetWidth; if (!reduced) ava.classList.add('evolve');
+    } else if (after > before) msg = 'Level ' + after + ' erreicht! 🎉';
+    else if (st.days[k] === st.goal) msg = 'Tagesziel geschafft! 🎉';
+    else if (st.combo >= 3) msg = 'Combo x' + st.combo + '! 🔥';
+    else { let i; do { i = Math.floor(Math.random() * GG.length); } while (i === lastGG); lastGG = i; msg = GG[i]; }
+    toast(msg + '  +' + gain + ' XP' + (onTime ? ' (pünktlich)' : ''));
+  }
+  const FLAME = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.2 2.5 1.5 0 2.3-1.2 2.3-2.8 2 1.7 3 4 3 6.3A6 6 0 0 1 12 21.5 6 6 0 0 1 6 15.5c0-4 3-6.3 4-9.3.5 1 1 1.6 1.6 2C11.8 6 11.5 4 12 2z"/></svg>';
+  let motiAvaKey = '';
+  function renderMoti() {
+    const st = state.stats, card = $('#moti');
+    card.hidden = !st;
+    if (!st) return;
+    const lvl = levelOf(st.xp), stage = stageOf(lvl), today = st.days[dayKey(Date.now())] || 0, streak = streakOf(st);
+    const key = stage.name + (hasArt ? '1' : '0');
+    if (motiAvaKey !== key) { motiAvaKey = key; $('#motiAva').innerHTML = hasArt ? artImg(ART[stage.art]) : stage.svg(); }
+    $('#motiLvl').innerHTML = 'Lv ' + lvl + ' <small></small>';
+    $('#motiLvl small').textContent = stage.name;
+    const sk = $('#motiStreak'); sk.innerHTML = FLAME; sk.append(document.createTextNode(String(streak)));
+    sk.classList.toggle('off', !st.days[dayKey(Date.now())]);
+    sk.setAttribute('aria-label', streak + ' Tage Serie');
+    $('#motiXp').style.width = (st.xp % XP_PER_LEVEL) + '%';
+    const C = 2 * Math.PI * 28.5, frac = Math.min(1, today / st.goal);
+    const bar = $('#motiBar'); bar.style.strokeDasharray = C.toFixed(1); bar.style.strokeDashoffset = (C * (1 - frac)).toFixed(1);
+    $('#motiRing').classList.toggle('full', today >= st.goal);
+    const openN = [...state.tasks.values()].filter(t => !t.done).length;
+    const msg = $('#motiMsg'); msg.textContent = '';
+    const b = (txt) => { const e = document.createElement('b'); e.textContent = txt; return e; };
+    if (today >= st.goal) msg.append('Tagesziel geschafft ', b(today + '/' + st.goal), ' GG 💜');
+    else if (streak > 0 && today === 0) msg.append('Halte deine ', b(streak + '-Tage-Serie'), ' am Leben 🔥');
+    else if (openN === 0) msg.append('Keine offenen ToDos. Leg dir eins an.');
+    else msg.append('Noch ', b(String(st.goal - today)), ' bis zum Tagesziel (' + today + '/' + st.goal + ')');
+    if (!$('#motiSheet').hidden) renderMotiSheet();
+  }
+  function renderMotiSheet() {
+    const st = state.stats; if (!st) return;
+    const lvl = levelOf(st.xp), stage = stageOf(lvl), streak = streakOf(st);
+    $('#sLvl').textContent = lvl; $('#sStreak').textContent = streak; $('#sBest').textContent = Math.max(st.best, streak);
+    $('#sXp').textContent = st.xp; $('#sTotal').textContent = Object.values(st.days).reduce((a, b) => a + b, 0);
+    $('#sNext').textContent = (XP_PER_LEVEL - st.xp % XP_PER_LEVEL) + ' XP';
+    $('#goalVal').textContent = st.goal;
+    const wk = $('#weekBars'); wk.textContent = '';
+    const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 6);
+    const vals = []; for (let i = 0; i < 7; i++) { vals.push([new Date(d), st.days[dateStr(d)] || 0]); d.setDate(d.getDate() + 1); }
+    const max = Math.max(st.goal, ...vals.map(v => v[1]));
+    vals.forEach(([day, v], i) => {
+      const col = document.createElement('div'); col.className = 'wday';
+      const bar = document.createElement('div'); bar.className = 'wbar' + (v >= st.goal ? ' hit' : '') + (i === 6 ? ' today' : '');
+      bar.style.height = Math.max(4, Math.round(v / max * 70)) + 'px';
+      const n = document.createElement('b'); n.textContent = v;
+      const l = document.createElement('span'); l.textContent = i === 6 ? 'Heute' : day.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
+      col.append(bar, n, l); wk.append(col);
+    });
+    const nextStage = STAGES.find(s => s.from > lvl);
+    $('#stageNote').textContent = nextStage
+      ? stage.name + ' entwickelt sich ab Level ' + nextStage.from + ' zu ' + nextStage.name + '. Jedes ToDo gibt 10 XP, pünktlich erledigt 15 XP.'
+      : 'Volle Entwicklung erreicht. Jedes ToDo gibt 10 XP, pünktlich erledigt 15 XP.';
+  }
+  $('#moti').addEventListener('click', () => { renderMotiSheet(); $('#motiSheet').hidden = false; $('#mDone').focus(); });
+  $('#mDone').addEventListener('click', () => { $('#motiSheet').hidden = true; });
+  $('#motiSheet').addEventListener('click', (ev) => { if (ev.target.id === 'motiSheet') $('#motiSheet').hidden = true; });
+  const setGoal = (d) => { if (!state.stats) return; state.stats.goal = Math.min(20, Math.max(1, state.stats.goal + d)); persistStats(); renderMoti(); renderMotiSheet(); };
+  $('#goalMinus').addEventListener('click', () => setGoal(-1));
+  $('#goalPlus').addEventListener('click', () => setGoal(1));
 
   /* ---------- Notes ---------- */
   const ICON_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 15h6"/></svg>';

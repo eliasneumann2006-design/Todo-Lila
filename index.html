@@ -1793,6 +1793,7 @@ textarea.field { min-height: 76px; }
     const e = state.edit, n = e.note;
     const title = $('#edTitle'); title.value = n.title; requestAnimationFrame(() => autoGrow(title));
     if (!n.blocks.length) n.blocks.push({ id: newBlockId(), type: 'p', text: '', done: false, todoId: null });
+    textAroundImages(n.blocks);
     const box = $('#edBlocks'); box.textContent = '';
     n.blocks.forEach(b => box.append(blockEl(b)));
     updateEdMeta(); updateToolState();
@@ -1832,7 +1833,8 @@ textarea.field { min-height: 76px; }
     const ta = document.createElement('textarea');
     ta.className = 'blk-in'; ta.rows = 1; ta.value = b.text; ta.id = 'blk-' + b.id;
     ta.setAttribute('aria-label', TYPE_LABEL[b.type]);
-    ta.placeholder = b.type === 'h' ? 'Überschrift' : (n.blocks.length === 1 && b.type === 'p') ? 'Schreib los … „- “ für Liste, „[] “ für Checkliste' : '';
+    const bi = n.blocks.indexOf(b), nearImg = (n.blocks[bi - 1] && n.blocks[bi - 1].type === 'i') || (n.blocks[bi + 1] && n.blocks[bi + 1].type === 'i');
+    ta.placeholder = b.type === 'h' ? 'Überschrift' : (n.blocks.length === 1 && b.type === 'p') ? 'Schreib los … „- “ für Liste, „[] “ für Checkliste' : (b.type === 'p' && nearImg) ? 'Text schreiben …' : '';
     ta.addEventListener('input', () => onBlockInput(b.id, ta));
     ta.addEventListener('keydown', (ev) => onBlockKey(ev, b.id, ta));
     ta.addEventListener('focus', () => { state.edit.focusId = b.id; updateToolState(); });
@@ -1852,6 +1854,14 @@ textarea.field { min-height: 76px; }
     pill.setAttribute('aria-label', 'ToDo-Details: ' + task.text);
     pill.addEventListener('click', () => { flushNote(); openDetail(task.id); });
     return pill;
+  }
+  function textAroundImages(blocks) {
+    const empty = () => ({ id: newBlockId(), type: 'p', text: '', done: false, todoId: null });
+    for (let i = 0; i < blocks.length; i++) {
+      if (blocks[i].type !== 'i') continue;
+      if (i === 0 || blocks[i - 1].type === 'i') { blocks.splice(i, 0, empty()); i++; }
+      if (i === blocks.length - 1) blocks.push(empty());
+    }
   }
   function rerenderBlock(id, caret) {
     const { b } = getBlock(id); if (!b) return;
@@ -2103,9 +2113,15 @@ textarea.field { min-height: 76px; }
   $('#imgViewer').addEventListener('click', closeViewer);
   $('#imgInput').addEventListener('change', (ev) => { const files = [...(ev.target.files || [])]; ev.target.value = ''; insertImages(files); });
   document.addEventListener('paste', (ev) => {
-    if (!state.edit) return;
-    const files = [...((ev.clipboardData && ev.clipboardData.files) || [])].filter(f => f.type.startsWith('image/'));
-    if (files.length) { ev.preventDefault(); insertImages(files); }
+    const cd = ev.clipboardData; if (!cd) return;
+    let files = [...(cd.files || [])].filter(f => f.type.startsWith('image/'));
+    if (!files.length) files = [...(cd.items || [])].filter(it => it.kind === 'file' && it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+    if (!files.length) return;
+    if (!state.edit) {
+      if (state.tab !== 'notes' || !$('#sheet').hidden) return;
+      ev.preventDefault(); newNote(); insertImages(files); return;
+    }
+    ev.preventDefault(); insertImages(files);
   });
 
   /* ToDo details: open or create the note that belongs to a to-do */
